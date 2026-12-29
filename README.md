@@ -11,3 +11,7 @@
 
 לשחק: https://katzboaz.github.io/the-team/
 סטטיסטיקות: https://katzboaz.github.io/the-team/stats.html
+
+## הקרב על קפלן
+
+משחק 8 ביט סאטירי בסגנון קלאש רויאל, בקובץ אחד: `kaplan/index.html`.
