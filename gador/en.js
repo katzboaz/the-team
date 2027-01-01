@@ -29,7 +29,7 @@ window.GADOR_EN = {
   "כך נראה המקום לפני הכול, בשחזור. למעלה \"כיפה\" של כורכר: חול דיונות שהתלכד בגיר. מתחתיה חמרה, קרקע אדומה ורכה בהרבה.": "This is a reconstruction of the place before any of it happened. On top is a cap of kurkar: dune sand cemented by lime. Below it is hamra, a red soil that is much softer.",
   "החמרה נשחקת מהר יותר, והכורכר נשאר תלוי מעליה.": "The hamra wears away faster, which leaves the kurkar overhanging.",
   "שבוע של גשם": "A week of rain",
-  "המישור יורד מעט דרומה. המים הגיעו מצפון, התנקזו לחריץ בפינה הצפון-מזרחית של הגוש, נכנסו לסדק שמאחוריו והרטיבו את החמרה שמתחתיו.": "The plateau slopes gently south. Water came from the north, drained into a gully at the block’s northeast corner, ran into the crack behind it and soaked the hamra underneath.",
+  "המים ירדו מהגבעה הנמוכה שמצפון-מזרח והתנקזו לחריץ בפינה הצפון-מזרחית של הגוש. הם נכנסו לסדק שמאחוריו והרטיבו את החמרה שמתחתיו.": "Water ran off the low hill to the northeast and drained into a gully at the block’s northeast corner. It entered the crack behind the block and soaked the hamra underneath.",
   "לפי נתוני מזג אוויר, 206 עד 227 מ\"מ ירדו כאן מתחילת דצמבר ועד הניתוק.": "Weather data puts the rain here at 206 to 227 mm from the start of December until the block broke loose.",
   "חמרה רטובה חלשה בהרבה. הגוש איבד גם את האחיזה מאחור וגם את החיכוך מלמטה.": "Wet hamra is much weaker. The block lost both its hold at the back and its friction underneath.",
   "17 בדצמבר: החלקה ראשונה": "December 17: the first slide",
@@ -209,7 +209,7 @@ window.GADOR_EN = {
   "דרום מקורי": "Original south",
   "גב": "Back",
   "ממפת הגבהים:": "From the elevation map:",
-  "המישור שמאחורי השפה יורד דרומה בשיפוע של כ-3%. זה מתאים למים שמגיעים לצד הצפוני של הגוש. המפה ברזולוציה של 10 מטר, ולכן החריץ עצמו לא נראה בה.": "the plateau behind the edge slopes south at about 3%. That fits water reaching the north side of the block. The map has a resolution of 10 meters, so the gully itself does not show.",
+  "הגוש היה בשוליים הדרום-מערביים של גבעה נמוכה, והקרקע יורדת ממנה לכיוונו. זה מתאים למים שמגיעים לפינה הצפון-מזרחית. המפה ברזולוציה של 10 מטר, ולכן החריץ עצמו לא נראה בה.": "the block stood on the southwest edge of a low hill, and the ground slopes down from it toward the block. That fits water reaching the northeast corner. The map has a resolution of 10 meters, so the gully itself does not show.",
   "ביחס לשכנים, זה גוש קטן.": "This is a small block by local standards.",
   "המכון הגיאולוגי מיפה 16 כשלי מצוק בין אולגה למכמורת, 3 ק\"מ, מאוגוסט 2023 עד דצמבר 2024. הנפח הממוצע היה 32 מ\"ק והגדול ביותר 81. הגוש כאן מוערך ב-15 מ\"ק. בקריסה גדולה באולגה במרץ 2011 נפלו כ-1,100 מ\"ק, וראש המצוק נסוג כ-7 מטרים.": "The Geological Survey of Israel mapped 16 cliff failures along the 3 km between Olga and Mikhmoret from August 2023 to December 2024. They averaged 32 m³, and the largest was 81. This block is estimated at 15 m³. In a large collapse at Olga in March 2011, about 1,100 m³ fell and the cliff top retreated about 7 meters.",
   "סערה יכולה לפעול באיחור.": "A storm can act late.",
@@ -219,5 +219,13 @@ window.GADOR_EN = {
   "המכון הגיאולוגי, דוח 13/2025": "Geological Survey of Israel, report 13/2025",
   ": מיפוי כשלי המצוק ב-2023–2024.": ": cliff failures mapped in 2023–2024.",
   "המכון הגיאולוגי, דוח 26/2016": "Geological Survey of Israel, report 26/2016",
-  ": הקריסות באולגה אחרי סערת 2010.": ": the collapses at Olga after the 2010 storm."
+  ": הקריסות באולגה אחרי סערת 2010.": ": the collapses at Olga after the 2010 storm.",
+  "מפת גובה של סביבת הגוש. גבעה נמוכה מצפון-מזרח לו, וחצים מראים שהמים יורדים ממנה דרומה ודרום-מערבה.": "Elevation map around the block. A low hill lies to its northeast, and arrows show water running off it to the south and southwest.",
+  "מאיפה הגיעו המים": "Where the water came from",
+  "מצפון-מזרח לגוש יש גבעה נמוכה. מי הגשם שיורדים ממנה דרומה ודרום-מערבה זורמים אל שפת המצוק, לצד של הפינה שבה נפתח החריץ.": "A low hill lies northeast of the block. Rain running off it to the south and southwest flows toward the cliff edge, on the side of the corner where the gully opened.",
+  "צבע כהה הוא קרקע גבוהה יותר. החצים מראים את כיוון השיפוע, ולא זרימה שנמדדה. מודל הגבהים ברזולוציה של 10 מטר מחליק את המצוק, ולכן קו השפה והמיקום של הגוש מקורבים.": "Darker color means higher ground. The arrows show the direction of the slope, not measured flow. The 10-meter elevation model smooths out the cliff, so the edge line and the position of the block are approximate.",
+  "חוף וים": "Beach and sea",
+  "ראש הגבעה": "Hilltop",
+  "כ-15 מ'": "about 15 m",
+  "50 מ'": "50 m"
 };
