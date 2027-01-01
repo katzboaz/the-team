@@ -98,7 +98,7 @@ const VIEWS = { 'מהים': [0, 1.35, 21, 5, 1], 'מלמעלה': [0, .12, 23, 6,
 $('cams').innerHTML = Object.keys(VIEWS).map(k => `<button data-k="${k}">${k}</button>`).join('');
 const TG = { faces: 'צבע לפי פאה מקורית', path: 'מסלול הפינה', man: 'אדם לקנה מידה' };
 $('tog').innerHTML = Object.entries(TG).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
-const phase = u => u < .004 ? 'לפני' : u < .12 ? 'גשם וסדק' : u < .36 ? 'החלקה ראשונה' : u < .56 ? 'תקוע, כשבועיים' : u < .64 ? 'מחליק שוב' : u < .8 ? 'נפילה' : u < .97 ? 'פגיעה והתפזרות' : 'היום';
+const phase = u => u < .004 ? 'לפני' : u < .12 ? 'גשם וסדק' : u < .36 ? '17.12, החלקה ראשונה' : u < .56 ? 'תקוע 13 ימים' : u < .64 ? '30.12, מחליק שוב' : u < .8 ? '30.12, נפילה' : u < .97 ? 'פגיעה והתפזרות' : 'היום';
 function sync() {
   $('time').value = X.u * 1000; $('phase').textContent = phase(X.u); $('time').setAttribute('aria-valuetext', phase(X.u)); $('play').textContent = X.play ? 'עצירה' : 'הפעלה';
   document.querySelectorAll('#tog button').forEach(b => b.setAttribute('aria-pressed', X[b.dataset.k]));
