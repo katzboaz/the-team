@@ -1,6 +1,6 @@
 /* תרגום לאנגלית. המפתח הוא הטקסט המדויק בעברית, כפי שהוא מופיע בדף. */
 window.GADOR_EN = {
-  "הסלע שנתקע ואז נפל": "The rock that got stuck, then fell",
+  "ניתוח נפילת הסלע בשמורת גדור": "Analyzing the rockfall at Gador Nature Reserve",
   "במצוק של שמורת חוף גדור ניתק ב-17 בדצמבר 2026 גוש של עשרות טונות, בתקופה של גשם כבד. הוא החליק, נתקע על השפה 13 ימים, וב-30 בדצמבר נפל והתהפך. כך זה קרה.": "On December 17, 2026, after heavy rain, a block weighing tens of tons broke loose from a cliff at Gador Beach, Israel. It hung on the edge for 13 days, then fell and flipped over.",
   "נוצר על ידי בועז וקלוד": "Created by Boaz and Claude",
   "השקע": "The scar",
@@ -174,7 +174,6 @@ window.GADOR_EN = {
   "התרחקות": "Zoom out",
   "זווית מבט": "Camera angle",
   "שכבות תצוגה": "Display layers",
-  "הסלע שנפל בגדור": "The rock that fell at Gador",
   "יום הניתוק": "the day it broke loose",
   "יום הקריסה": "the day it fell",
   "מ\"מ": "mm",
