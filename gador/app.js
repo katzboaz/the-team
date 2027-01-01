@@ -31,7 +31,7 @@ const ST = {
   cells: { ph: 1, u: 1, faces: 1, cam: TODAY },
   roof: { ph: 1, u: 1, faces: 1, cam: TODAY },
   today: { u: 1, faces: 1, cam: TODAY, lab: { west: 'הפאה הימית', top: 'הגג המקורי', north: 'הפאה הצפונית' } } };
-const steps = [...document.querySelectorAll('.step')], keys = steps.map(s => s.dataset.s);
+const steps = [...document.querySelectorAll('.step')], keys = steps.map(s => s.dataset.s); steps.forEach((s, i) => s.classList.toggle('pic', !!ST[keys[i]].ph));   // קטע של תמונה קצר יותר
 
 /* ---------- התאמת הפאות ---------- */
 const Y = ['y', 'סביר'], Q = ['q', 'אפשרי'], N = ['n', 'לא נראה'];
@@ -84,9 +84,9 @@ function size(host) { const w = host.clientWidth, h = host.clientHeight; if (w !
 /* ---------- גלילה ---------- */
 /* vh הוא גובה המסך הקטן (svh), כדי ששורת הכתובת של הנייד לא תזיז כלום. tops: תחילת כל שלב במסמך. */
 let vh = innerHeight, vw = 0, tops = [], ends = [], lay = '';
-function layout(force) { const wide = innerWidth >= 860, H = steps[0].offsetHeight / 2, k = innerWidth + '/' + H; if (k === lay && force !== true) return; lay = k; vw = innerWidth; vh = H;
+function layout(force) { const wide = innerWidth >= 860, H = steps[0].offsetHeight / 1.7, k = innerWidth + '/' + H; if (k === lay && force !== true) return; lay = k; vw = innerWidth; vh = H;
   const y0 = $('story').getBoundingClientRect().top + scrollY;
-  steps.forEach((s, i) => { const c = s.firstElementChild, h = c.offsetHeight, top = Math.max(8, wide ? (vh - h) / 2 : vh - h - 14); c.style.top = top + 'px'; tops[i] = y0 + s.offsetTop; ends[i] = tops[i] + s.offsetHeight - vh * .4 - top - h; });
+  steps.forEach((s, i) => { const c = s.firstElementChild, h = c.offsetHeight, top = Math.max(8, wide ? (vh - h) / 2 : vh - h - 14); c.style.top = top + 'px'; tops[i] = y0 + s.offsetTop; ends[i] = tops[i] + s.offsetHeight - vh * .3 - top - h; });
   document.querySelectorAll('.ph svg').forEach(s => { s.setAttribute('viewBox', '0 0 1506 2000'); s.setAttribute('preserveAspectRatio', wide ? 'xMidYMid meet' : 'xMidYMin slice'); s.style.width = wide ? '66%' : '100%'; s.style.height = wide ? '100%' : Math.min(vh, vw * 2000 / 1506) + 'px'; s.parentNode.style.direction = 'ltr'; }); }
 addEventListener('resize', layout); layout(); document.fonts && document.fonts.ready.then(() => layout(true)); window.ResizeObserver && new ResizeObserver(() => layout(true)).observe(document.querySelector('.hero'));
 
@@ -96,8 +96,8 @@ function story(dt) {
   const y = scrollY; Sy = Sy === null || calm.matches || Math.abs(y - Sy) > vh * 1.5 ? y : mix(Sy, y, 1 - Math.exp(-dt * 11)); if (Math.abs(y - Sy) < .3) Sy = y;
   steps.forEach((s, j) => j < steps.length - 1 && setO(s.firstElementChild, +(1 - clamp((y - ends[j] - vh * .08) / (vh * .34))).toFixed(3)));
   let i = 0; tops.forEach((t, k) => { if (Sy + vh > t) i = k; });
-  /* p: כמה מסכים נגללו מאז שהשלב הופיע. התמונה מתחלפת בין .08 ל-.5, המצלמה מגיעה ב-1.05 */
-  const p = (Sy + vh - tops[i]) / vh, t = ease(clamp(p / 1.05)), on = i ? ease(clamp((p - .08) / .42)) : 1, a = ST[keys[Math.max(0, i - 1)]], b = ST[keys[i]];
+  /* p: כמה מסכים נגללו מאז שהשלב הופיע. התמונה מתחלפת בין .08 ל-.5, המצלמה ממשיכה לנוע כמעט עד סוף השלב, כדי שלא תהיה גלילה ריקה */
+  const p = (Sy + vh - tops[i]) / vh, t = ease(clamp(p / 1.25)), on = i ? ease(clamp((p - .08) / .42)) : 1, a = ST[keys[Math.max(0, i - 1)]], b = ST[keys[i]];
   keys.forEach((k, j) => { if (!ST[k].ph) return; const e = $('ph-' + k), o = j === i ? on : j === i - 1 ? (b.ph ? +(on < 1) : 1 - on) : 0, near = Math.abs(j - i) < 2;
     if (e._v !== near) e.style.visibility = (e._v = near) ? 'visible' : 'hidden'; e.style.zIndex = j === i ? 2 : 1; setO(e, Math.max(o, .001)); });   // שכן שקוף כמעט לגמרי כבר מפוענח, ולכן לא נתקע כשהוא נכנס
   $('hud').style.opacity = b.hud && !b.ph ? 1 : 0;
