@@ -1,5 +1,6 @@
 {
 const $ = id => document.getElementById(id), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
+let EN = location.hash === '#en'; const T = s => EN && window.GADOR_EN[s] || s;   // תרגום: המפתח הוא הטקסט בעברית
 const SC = { yaw: 90, roll: 82 };   // התנוחה הסופית, לפי התאמת הפאות
 
 /* ---------- תמונות עם סימון, בקואורדינטות 1506×2000 ---------- */
@@ -43,6 +44,15 @@ $('ev').innerHTML = [
   ['הגב למטה', 'הגוש שוכב עליו, ולכן אי אפשר לבדוק.', N]
 ].map(r => `<div><span><b>${r[0]}</b><small>${r[1]}</small></span><i class="${r[2][0]}">${r[2][1]}</i></div>`).join('');
 
+let rainText;
+/* ---------- גשם יומי, 1–30 בדצמבר 2026 (Open-Meteo) ---------- */
+{ const D = [.7, 20.7, 11.2, 65.2, 5.9, 46.2, 10.8, 4.5, 8.7, 4.8, 0, .1, 2.7, 6.7, .9, 16.7, 21, 0, 0, 0, 0, 0, 0, 0, 0, .2, .1, 30.2, 2.6, 19.8], M = 70, EV = { 17: 'ניתוק 17.12', 30: 'קריסה 30.12' }, el = $('rain');
+  el.innerHTML = [0, 20, 40, 60].map(v => `<div class="g" style="bottom:${v / M * 100}%"><span>${v}</span></div>`).join('') + `<div class="bars">${D.map((v, i) => `<div class="d"><i style="height:${v / M * 100}%"></i>${EV[i + 1] ? `<div class="e"><b>${EV[i + 1]}</b></div>` : ''}${[1, 10, 17, 24, 30].includes(i + 1) ? `<small>${i + 1}</small>` : ''}</div>`).join('')}</div>`;
+  $('tb').innerHTML = D.map((v, i) => `<div>${i + 1}.12: ${v.toFixed(1)}</div>`).join('');
+  const ds = [...el.querySelectorAll('.d')]; let at = 16; const show = i => { at = Math.min(29, Math.max(0, i)); ds.forEach((d, j) => d.classList.toggle('on', j === at)); const ev = { 17: 'יום הניתוק', 30: 'יום הקריסה' }[at + 1]; $('read').textContent = `${EN ? 'December ' + (at + 1) : at + 1 + ' בדצמבר'}: ${D[at].toFixed(1)} ${T('מ"מ')}${ev ? ', ' + T(ev) : ''}`; }; rainText = () => show(at);
+  const pt = e => { const r = el.getBoundingClientRect(); show(Math.floor((e.clientX - r.left) / r.width * 30)); }; el.addEventListener('pointermove', pt); el.addEventListener('pointerdown', pt);
+  el.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); show(at + k); } }); show(16); }
+
 /* ---------- סצנה ---------- */
 let R, model, scene, cam, cv = $('cv'), mode = 'story', dropOf = () => 7;
 try {
@@ -63,10 +73,10 @@ const labs = {}; const label = k => labs[k] || (labs[k] = Object.assign(document
 function drawLabels(L, op, w, h, host) {
   for (const k in labs) if (!L || !L[k]) labs[k].style.opacity = 0;
   for (const k in L || {}) { const el = label(k); if (el.parentNode !== host) host.insertBefore(el, $('photos').parentNode === host ? $('photos') : null);
-    if (el.textContent !== L[k]) el.textContent = L[k]; const p = (PT[k] || (() => model.anchor(k)))().project(cam); const x = clamp((p.x + 1) / 2 * w, 62, w - 62), y = (1 - p.y) / 2 * h;
+    const tx = T(L[k]); if (el.textContent !== tx) el.textContent = tx; const p = (PT[k] || (() => model.anchor(k)))().project(cam); const x = clamp((p.x + 1) / 2 * w, 62, w - 62), y = (1 - p.y) / 2 * h;
     el.style.transform = `translate(${x}px,${y}px) translate(-50%,-130%)`; el.style.opacity = p.z < 1 && (PT[k] || model.facing(k, cam.position)) ? op : 0; } }
 
-const hud = (el, s) => { const t = `<span>לכיוון הים <b>${s.out.toFixed(1)}</b> מ'</span><span>נטייה <b>${Math.round(s.tilt)}°</b></span><span>ירידה <b>${s.drop.toFixed(1)}</b> מ'</span>`; if (el.innerHTML !== t) el.innerHTML = t; };
+const hud = (el, s) => { const t = `<span>${T('לכיוון הים')} <b>${s.out.toFixed(1)}</b> ${T("מ'")}</span><span>${T('נטייה')} <b>${Math.round(s.tilt)}°</b></span><span>${T('ירידה')} <b>${s.drop.toFixed(1)}</b> ${T("מ'")}</span>`; if (el.innerHTML !== t) el.innerHTML = t; };
 let cw = 0, ch = 0;
 function size(host) { const w = host.clientWidth, h = host.clientHeight; if (w !== cw || h !== ch) { cw = w; ch = h; R.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return [w, h]; }
 
@@ -98,9 +108,9 @@ const VIEWS = { 'מהים': [0, 1.35, 21, 5, 1], 'מלמעלה': [0, .12, 23, 6,
 $('cams').innerHTML = Object.keys(VIEWS).map(k => `<button data-k="${k}">${k}</button>`).join('');
 const TG = { faces: 'צבע לפי פאה מקורית', path: 'מסלול הפינה', man: 'אדם לקנה מידה' };
 $('tog').innerHTML = Object.entries(TG).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
-const phase = u => u < .004 ? 'לפני' : u < .12 ? 'גשם וסדק' : u < .36 ? '17.12, החלקה ראשונה' : u < .56 ? 'תקוע 13 ימים' : u < .64 ? '30.12, מחליק שוב' : u < .8 ? '30.12, נפילה' : u < .97 ? 'פגיעה והתפזרות' : 'היום';
+const phase = u => T(u < .004 ? 'לפני' : u < .12 ? 'גשם וסדק' : u < .36 ? '17.12, החלקה ראשונה' : u < .56 ? 'תקוע 13 ימים' : u < .64 ? '30.12, מחליק שוב' : u < .8 ? '30.12, נפילה' : u < .97 ? 'פגיעה והתפזרות' : 'היום');
 function sync() {
-  $('time').value = X.u * 1000; $('phase').textContent = phase(X.u); $('time').setAttribute('aria-valuetext', phase(X.u)); $('play').textContent = X.play ? 'עצירה' : 'הפעלה';
+  $('time').value = X.u * 1000; $('phase').textContent = phase(X.u); $('time').setAttribute('aria-valuetext', phase(X.u)); $('play').textContent = T(X.play ? 'עצירה' : 'הפעלה');
   document.querySelectorAll('#tog button').forEach(b => b.setAttribute('aria-pressed', X[b.dataset.k]));
 }
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fn(b.dataset.k); sync(); } });
@@ -124,9 +134,20 @@ function lab(dt) {
 /* ---------- משקל ---------- */
 const fmt = (n, d = 0) => n.toLocaleString('he-IL', { maximumFractionDigits: d, minimumFractionDigits: d });
 function weight() { const v = +$('vol').value, d = +$('den').value, m = v * d, drop = dropOf(SC), E = m * 9.81 * drop / 1000, sp = Math.sqrt(2 * 9.81 * drop) * 3.6;
-  $('volO').textContent = v + ' מ"ק'; $('denO').textContent = d.toFixed(2) + ' טון/מ"ק'; document.querySelectorAll('[data-v=drop]').forEach(e => e.textContent = Math.round(drop));
-  $('big').innerHTML = [[fmt(m), 'טון משקל הגוש'], [fmt(m / 1.5), 'מכוניות משפחתיות של 1.5 טון'], [fmt(sp), `קמ"ש לכל היותר, אחרי ירידה של ${fmt(drop, 1)} מ'`], [fmt(E, 1), `מגה-ג'אול, כמו ${fmt(E / .1157)} מכוניות כאלה שנוסעות 45 קמ"ש`]].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join(''); }
+  $('volO').textContent = v + T(' מ"ק'); $('denO').textContent = d.toFixed(2) + T(' טון/מ"ק'); document.querySelectorAll('[data-v=drop]').forEach(e => e.textContent = Math.round(drop));
+  $('big').innerHTML = [[fmt(m), T('טון משקל הגוש')], [fmt(m / 1.5), T('מכוניות משפחתיות של 1.5 טון')], [fmt(sp), EN ? `km/h at most, after a drop of ${fmt(drop, 1)} m` : `קמ"ש לכל היותר, אחרי ירידה של ${fmt(drop, 1)} מ'`], [fmt(E, 1), EN ? `megajoules, like ${fmt(E / .1157)} such cars driving at 45 km/h` : `מגה-ג'אול, כמו ${fmt(E / .1157)} מכוניות כאלה שנוסעות 45 קמ"ש`]].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join(''); }
 $('vol').oninput = $('den').oninput = weight; weight(); sync();
+
+/* ---------- שפה ---------- */
+const DYN = '#big,#volO,#denO,#phase,#play,#read,#hud,#hud2,.lab,.lang,script,style', HEB = /[\u0590-\u05ff]/, NODES = [], ATTR = [];
+{ const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, k = n.data.trim(); if (HEB.test(k) && !n.parentElement.closest(DYN)) NODES.push([n, n.data, k]); }
+  document.querySelectorAll('[alt],[aria-label]').forEach(e => { for (const a of ['alt', 'aria-label']) { const v = e.getAttribute(a); if (v && HEB.test(v)) ATTR.push([e, a, v]); } }); }
+const TITLE = document.title;
+function setLang(en) { const y = scrollY / (document.documentElement.scrollHeight - innerHeight || 1); EN = en; const d = document.documentElement; d.lang = en ? 'en' : 'he'; d.dir = en ? 'ltr' : 'rtl'; document.title = T(TITLE);
+  NODES.forEach(([n, raw, k]) => n.data = en ? raw.replace(k, () => T(k)) : raw); ATTR.forEach(([e, a, v]) => e.setAttribute(a, T(v)));
+  document.querySelectorAll('.lang').forEach(b => { b.textContent = en ? 'עברית' : 'English'; b.lang = en ? 'he' : 'en'; });
+  weight(); sync(); rainText(); vw = 0; layout(); scrollTo(0, y * (d.scrollHeight - innerHeight)); }
+document.querySelectorAll('.lang').forEach(b => b.onclick = () => setLang(!EN)); if (EN) setLang(true);
 
 /* ---------- לולאה: קנבס אחד שעובר בין הסיפור למעבדה ---------- */
 let last = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)'); const seen = el => { const r = el.getBoundingClientRect(); return Math.min(innerHeight, r.bottom) - Math.max(0, r.top); };
