@@ -100,8 +100,8 @@ window.GADOR_EN = {
   "לא ידוע:": "Unknown:",
   "הדרך שבה הגוש התהפך באוויר, ומה היה הגורם האחרון ששחרר אותו. הגשם של 28–30 בדצמבר הוא ההסבר הסביר, אבל אולי גם גלי הסערות החלישו את בסיס המצוק. את הבסיס לא בדקנו.": "how the block flipped in the air, and what finally set it loose. The rain of December 28–30 is the likely explanation, but storm waves may also have weakened the base of the cliff. We have not examined the base.",
   "מה עוד יעזור": "What else would help",
-  "נתוני גשם לפי שעה": "Hourly rain data",
-  "מתחנת מדידה קרובה. הם יראו כמה ירד באותם לילות לפני הבוקר.": "from a nearby weather station. It would show how much fell on those nights before morning.",
+  "מדידות גשם לפי שעה": "Hourly rain measurements",
+  "מתחנה קרובה. הן יראו אם המודלים צדקו לגבי שני הלילות.": "from a nearby station. They would show whether the models were right about the two nights.",
   "תקריב של הפאה הצפונית והמזרחית.": "Close-ups of the north and east faces.",
   "התאמה של כתם או שורש מסוים תהפוך את הזיהוי לוודאי.": "Matching one particular patch or root would make the identification certain.",
   "צילום רחפן של המדרגה.": "A drone photo of the ledge.",
@@ -227,5 +227,13 @@ window.GADOR_EN = {
   "חוף וים": "Beach and sea",
   "ראש הגבעה": "Hilltop",
   "כ-15 מ'": "about 15 m",
-  "50 מ'": "50 m"
+  "50 מ'": "50 m",
+  "ירד גשם בשני הלילות": "It rained on both nights",
+  "בשני הלילות ירד גשם שעות ארוכות, עד הבוקר. לפני הנפילה הוא התחזק בין 02:00 ל-04:00. העוצמה הייתה נמוכה, 1 עד 2 מ\"מ בשעה, אבל הגשם נמשך וירד על קרקע שכבר ספגה הרבה מים.": "On both nights it rained for hours, until morning. Before the fall it grew stronger between 2 and 4 a.m. It was light, 1 to 2 mm an hour, but it kept going and fell on ground that had already absorbed a lot of water.",
+  "לילה 16–17 בדצמבר, הניתוק": "Night of December 16–17, the break",
+  "לילה 29–30 בדצמבר, הנפילה": "Night of December 29–30, the fall",
+  "הגשם לפי שעות, במספרים": "Hourly rain as numbers",
+  "מ\"מ בשעה, שעון ישראל. הרקע האפור הוא הלילה. הנתונים הם תחזיות קצרות טווח של מודל אחר, GFS, ולא מדידה. הוא נותן בערך חצי מכמות הגשם היומית שבגרף למעלה, ולכן העיתוי אמין יותר מהכמות. השעה המדויקת של כל אירוע לא ידועה. ההנחה כאן היא שכל אירוע קרה בלילה שלפני הבוקר של אותו תאריך.": "Millimeters per hour, Israel time. The gray background marks the night. The data are short-range forecasts from a different model, GFS, not a measurement. It gives roughly half the daily rain shown in the chart above, so the timing is more reliable than the amounts. The exact hour of each event is not known. The assumption here is that each one happened during the night leading into that date’s morning.",
+  ": גשם לפי שעות, תחזיות קצרות טווח.": ": hourly rain, short-range forecasts.",
+  "גרף עמודות של גשם לפי שעות, מ-12:00 בצהריים עד 12:00 למחרת": "Bar chart of hourly rain, from noon to noon the next day"
 };

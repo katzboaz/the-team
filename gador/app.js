@@ -53,6 +53,17 @@ let rainText;
   const pt = e => { const r = el.getBoundingClientRect(); show(Math.floor((e.clientX - r.left) / r.width * 30)); }; el.addEventListener('pointermove', pt); el.addEventListener('pointerdown', pt);
   el.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); show(at + k); } }); show(16); }
 
+/* ---------- גשם לפי שעות, 12:00 עד 12:00 למחרת, שעון ישראל (GFS, אינטרפולציה לנקודה) ---------- */
+let rainText2;
+{ const H = [[.2, .2, .2, .3, .5, .8, 1, 1.2, 1.2, 1.2, 1.2, 1.1, 1.1, 1.3, 1.3, 1.4, 1, .9, 1, 1.1, .9, .5, .3, .2], [0, 0, .2, .5, .4, .2, 0, .2, .6, 1.1, 1.1, .9, 1.1, 1, 1.7, 1.6, 1.2, .8, .4, .1, 0, 0, 0, 0]], D0 = [16, 29], M = 2, hh = i => String((12 + i) % 24).padStart(2, '0') + ':00';
+  const els = [...document.querySelectorAll('.rain.hr')]; let cur = [1, 14];
+  const show = (n, i) => { cur = [n, i = clamp(i, 0, 23)]; els.forEach((el, k) => el.querySelectorAll('.d').forEach((d, j) => d.classList.toggle('on', k === n && j === i))); const day = D0[n] + (i > 11); $('read2').textContent = `${EN ? 'December ' + day : day + ' בדצמבר'}, ${hh(i)}: ${H[n][i].toFixed(1)} ${T('מ"מ')}`; };
+  els.forEach((el, n) => { el.tabIndex = 0; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'גרף עמודות של גשם לפי שעות, מ-12:00 בצהריים עד 12:00 למחרת');
+    el.innerHTML = '<div class="nt"></div>' + [0, 1, 2].map(v => `<div class="g" style="bottom:${v / M * 100}%"><span>${v}</span></div>`).join('') + `<div class="bars">${H[n].map((v, i) => `<div class="d"><i style="height:${v / M * 100}%"></i>${i % 6 ? '' : `<small>${hh(i)}</small>`}</div>`).join('')}</div>`;
+    const pt = e => { const r = el.getBoundingClientRect(); show(n, Math.floor((e.clientX - r.left) / r.width * 24)); }; el.addEventListener('pointermove', pt); el.addEventListener('pointerdown', pt);
+    el.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); show(n, (cur[0] === n ? cur[1] : 11) + k); } }); });
+  $('tb2').innerHTML = H.map((h, n) => h.map((v, i) => `<div>${D0[n] + (i > 11)}.12 ${hh(i)}: ${v.toFixed(1)}</div>`).join('')).join(''); rainText2 = () => show(...cur); rainText2(); }
+
 /* ---------- סצנה ---------- */
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 let R, model, scene, cam, cv = $('cv'), mode = 'story', dropOf = () => 7;
@@ -148,14 +159,14 @@ function weight() { const v = +$('vol').value, d = +$('den').value, m = v * d, d
 $('vol').oninput = $('den').oninput = weight; weight(); sync();
 
 /* ---------- שפה ---------- */
-const DYN = '#big,#volO,#denO,#phase,#play,#read,#hud,#hud2,.lab,.lang,script,style', HEB = /[\u0590-\u05ff]/, NODES = [], ATTR = [];
+const DYN = '#big,#volO,#denO,#phase,#play,#read,#read2,#hud,#hud2,.lab,.lang,script,style', HEB = /[\u0590-\u05ff]/, NODES = [], ATTR = [];
 { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, k = n.data.trim(); if (HEB.test(k) && !n.parentElement.closest(DYN)) NODES.push([n, n.data, k]); }
   document.querySelectorAll('[alt],[aria-label]').forEach(e => { for (const a of ['alt', 'aria-label']) { const v = e.getAttribute(a); if (v && HEB.test(v)) ATTR.push([e, a, v]); } }); }
 const TITLE = document.title;
 function setLang(en) { const y = scrollY / (document.documentElement.scrollHeight - innerHeight || 1); EN = en; const d = document.documentElement; d.lang = en ? 'en' : 'he'; d.dir = en ? 'ltr' : 'rtl'; document.title = T(TITLE);
   NODES.forEach(([n, raw, k]) => n.data = en ? raw.replace(k, () => T(k)) : raw); ATTR.forEach(([e, a, v]) => e.setAttribute(a, T(v)));
   document.querySelectorAll('.lang').forEach(b => { b.textContent = en ? 'עברית' : 'English'; b.lang = en ? 'he' : 'en'; });
-  weight(); sync(); rainText(); layout(true); scrollTo(0, y * (d.scrollHeight - innerHeight)); }
+  weight(); sync(); rainText(); rainText2(); layout(true); scrollTo(0, y * (d.scrollHeight - innerHeight)); }
 document.querySelectorAll('.lang').forEach(b => b.onclick = () => setLang(!EN)); if (EN) setLang(true);
 
 /* הצללים מחושבים מחדש רק כשמשהו זז */
