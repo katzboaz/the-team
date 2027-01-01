@@ -2,8 +2,8 @@
 const Rockfall = (() => {
   const T = THREE, L = h => new THREE.Color(h).convertSRGBToLinear(), V = (x, y, z) => new T.Vector3(x, y, z);
   const LEDGE = 8, CAP = 3, TOP = LEDGE + CAP;      // גובה בסיס הכורכר, עובי השכבה, פסגה
-  const N0 = -2.6, S0 = 2.6, DN = 3.2, DS = 0.7;    // גבולות הצלקת ועומקה בצפון ובדרום
-  const TIP = 1.4;                                  // מכאן דרומה: הקצה הדק שנשבר
+  const N0 = -1.9, S0 = 1.7, DN = 2.35, DS = 0.6;    // גבולות הצלקת ועומקה בצפון ובדרום
+  const TIP = 1.0;                                   // מכאן דרומה: הקצה הדק שנשבר
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const mix = (a, b, t) => a + (b - a) * t;
@@ -78,7 +78,7 @@ const Rockfall = (() => {
     const tg = new T.ShapeGeometry(shape); tg.rotateX(-Math.PI / 2); tg.translate(0, TOP, 0);
     const sand = new T.MeshStandardMaterial({ color: L(0xd89b70), roughness: 1, map: MAT.map }); const top = mesh(tg, sand); G.add(top);
     // סדק בקצה הדרומי של הצלקת
-    const crk = []; for (let i = 0; i <= 14; i++) crk.push(V(S0 + .1 * Math.sin(i * 1.7) + i * .03, TOP + .02, -DS - i * .2)); G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crk), 40, .035, 4), new T.MeshBasicMaterial({ color: L(0x4a2c1e) })));
+    const crk = []; for (let i = 0; i <= 10; i++) crk.push(V(S0 - .1 + .05 * Math.sin(i * 1.7), TOP + .02, -DS - .05 - i * .1)); G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crk), 40, .035, 4), new T.MeshBasicMaterial({ color: L(0x4a2c1e) })));
     // שיחים
     const bush = new T.MeshStandardMaterial({ color: L(0x6f7a4a), roughness: 1, flatShading: true });
     for (let i = 0; i < 34; i++) { const s = .2 + .5 * h2(i, 3), o = mesh(new T.IcosahedronGeometry(s, 1), bush); o.scale.y = .55; const far = i > 6; o.position.set(mix(-W, W, h2(i, 7)), far ? TOP + .08 : LEDGE - .2, far ? mix(-14, -6, h2(i, 11)) : .55); if (!far && Math.abs(o.position.x) < 4) o.position.x += 7; G.add(o); }
@@ -97,7 +97,7 @@ const Rockfall = (() => {
     man.position.set(-4.3, groundY(-4.3, 6.2), 6.2); G.add(man);
 
     /* ---------- הגוש ---------- */
-    const cen = V(-.75, LEDGE + CAP / 2, -1.15);          // בקירוב מרכז המסה של החלק הראשי
+    const cen = V(-.62, LEDGE + CAP / 2, -.88);          // בקירוב מרכז המסה של החלק הראשי
     const piece = (x0, x1) => { const g = new T.Group(), faces = {};
       const A = [x0, 0], B2 = [x1, 0], Cc = [x1, back(x1)], D = [x0, back(x0)];
       const add = (k, geo) => { geo.translate(-cen.x, -cen.y, -cen.z); const base = MAT.clone(); const o = mesh(geo, base); o.userData.flat = new T.MeshStandardMaterial({ color: L(FACE[k]), roughness: .9, map: MAT.map }); o.userData.flat.side = T.DoubleSide; o.userData.base = base; faces[k] = o; g.add(o); };
@@ -107,7 +107,7 @@ const Rockfall = (() => {
     const block = new T.Group(), main = piece(N0, TIP), tip = piece(TIP, S0); scene.add(block, tip); block.add(main);
     const verts = (x0, x1) => { const r = []; for (const x of [x0, (x0 + x1) / 2, x1]) for (const y of [LEDGE, TOP]) for (const z of [0, back(x) / 2, back(x)]) r.push(V(x, y, z).sub(cen)); return r; };
     const vm = verts(N0, TIP), vt = verts(TIP, S0);
-    const ctip = V((TIP + S0) / 2, LEDGE + CAP / 2, back(2) / 2).sub(cen);
+    const ctip = V((TIP + S0) / 2, LEDGE + CAP / 2, back((TIP + S0) / 2) / 2).sub(cen);
     // סימון הפינה העליונה הצפון-מערבית המקורית
     const corner = V(N0, TOP, 0).sub(cen), dot = new T.Mesh(new T.SphereGeometry(.2, 20, 14), new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false, depthTest: false })); dot.position.copy(corner); dot.renderOrder = 9; block.add(dot);
     // שברים ואבק
@@ -140,7 +140,7 @@ const Rockfall = (() => {
     const sm = new T.MeshStandardMaterial({ color: L(0x8f4526), roughness: 1 }), cm2 = new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false });
     let trails = [], path = null, key = '';
     function retrace(sc) { const k = sc.yaw + '/' + sc.roll; if (k === key) return; key = k; trails.concat(path || []).forEach(o => { scene.remove(o); o.geometry.dispose(); }); trails = [];
-      for (let i = 0; i < 13; i++) { const x = mix(N0 + .15, 2.1, i / 12), pts = [], us = []; for (const fz of [.12]) { const l = V(x, LEDGE, back(x) * fz).sub(cen); for (let u = 0; u <= REL; u += .02) { const p = pose(u, sc), w = l.clone().applyQuaternion(p.q).add(p.c); if (w.z > 1.35 || w.x < N0 - .1) break; if (!pts.length || w.distanceTo(pts[pts.length - 1]) > .1) { pts.push(V(w.x, rampY(w.z) + .05, w.z)); us.push(u); } } }
+      for (let i = 0; i < 13; i++) { const x = mix(N0 + .12, S0 - .35, i / 12), pts = [], us = []; for (const fz of [.12]) { const l = V(x, LEDGE, back(x) * fz).sub(cen); for (let u = 0; u <= REL; u += .02) { const p = pose(u, sc), w = l.clone().applyQuaternion(p.q).add(p.c); if (w.z > 1.35 || w.x < N0 - .1) break; if (!pts.length || w.distanceTo(pts[pts.length - 1]) > .1) { pts.push(V(w.x, rampY(w.z) + .05, w.z)); us.push(u); } } }
         if (pts.length < 3) continue; const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 50, .035 + .03 * h2(i, 77), 4), sm); o.userData.end = us[us.length - 1]; o.receiveShadow = true; scene.add(o); trails.push(o); }
       const pp = []; for (let u = 0; u <= HIT; u += .01) { const p = pose(u, sc); pp.push(corner.clone().applyQuaternion(p.q).add(p.c)); } path = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 160, .045, 6), cm2); scene.add(path); }
 
@@ -149,7 +149,7 @@ const Rockfall = (() => {
       retrace(sc); const p = pose(u, sc); block.position.copy(p.c); block.quaternion.copy(p.q);
       // הקצה הדק: צמוד עד הפגיעה, ואז נשבר דרומה
       const br = ss(HIT - .05, HIT + .1, u); tip.quaternion.copy(p.q); tip.position.copy(p.c);
-      if (br > 0) { const qe = quat(.5, -.35), at = ctip.clone().applyQuaternion(p.q).add(p.c), to = V(3.2, 0, 4.9), q = p.q.clone().slerp(qe, br); const o2 = ctip.clone().applyQuaternion(q); const base = V(to.x - o2.x, 0, to.z - o2.z); base.y = minY(q, base, vt, groundY) - .2; tip.position.lerpVectors(p.c, base, br); tip.quaternion.copy(q); }
+      if (br > 0) { const qe = quat(.5, -.35), at = ctip.clone().applyQuaternion(p.q).add(p.c), to = V(2.5, 0, 4.8), q = p.q.clone().slerp(qe, br); const o2 = ctip.clone().applyQuaternion(q); const base = V(to.x - o2.x, 0, to.z - o2.z); base.y = minY(q, base, vt, groundY) - .2; tip.position.lerpVectors(p.c, base, br); tip.quaternion.copy(q); }
       debris.forEach((d, i) => { const k = clamp((u - HIT + .02) / .16), a = d.userData; d.visible = k > 0; const x = .6 + Math.cos(a.a) * a.r * (.4 + .6 * k) * 1.15, z = 4.2 + Math.sin(a.a) * a.r * (.4 + .6 * k) * .75; d.position.set(x, groundY(x, z) + .12 + a.h * 4 * k * (1 - k), z); d.rotation.set(k * 5 + i, i, 0); });
       dust.forEach(d => { const k = clamp((u - HIT + .01) / .2), a = d.userData; d.visible = k > 0 && k < 1; d.material.opacity = .9 * (1 - k); d.scale.setScalar(1.5 + 4.5 * k); d.position.set(Math.cos(a.a) * (1 + 4 * a.r * k), .6 + 2.4 * k * a.r, 4.8 + Math.sin(a.a) * (1 + 3 * a.r * k)); });
       trails.forEach(t => { const n = t.geometry.index.count, f = clamp(u / t.userData.end); t.geometry.setDrawRange(0, Math.floor(n * f / 24) * 24); t.visible = f > .05; });
@@ -157,8 +157,8 @@ const Rockfall = (() => {
       [main, tip].forEach(g => Object.values(g.userData.faces).forEach(f => f.material = o.faces ? f.userData.flat : f.userData.base)); man.visible = o.man !== false;
       return { yaw: p.yaw, roll: p.roll, drop: Math.max(0, yStart - p.c.y), pos: p.c };
     }
-    const anchor = (name) => { const L = { west: V(-.6, LEDGE + 1.5, .1), north: V(N0 - .1, LEDGE + 1.5, -1.6), south: V(TIP, LEDGE + 1.5, -.7), east: V(-.6, LEDGE + 1.5, -2.3), top: V(-.6, TOP + .1, -1.1), base: V(-.6, LEDGE - .1, -1.1), corner: V(N0, TOP + .2, 0) }[name]; return L.clone().sub(cen).applyQuaternion(block.quaternion).add(block.position); };
-    const NORM = { west: V(0, 0, 1), north: V(-1, 0, 0), south: V(1, 0, 0), east: V(-.43, 0, -.9), top: V(0, 1, 0), base: V(0, -1, 0) };
+    const anchor = (name) => { const L = { west: V(-.6, LEDGE + 1.5, .1), north: V(N0 - .1, LEDGE + 1.5, -1.1), south: V(TIP, LEDGE + 1.5, -.5), east: V(-.6, LEDGE + 1.5, -1.7), top: V(-.6, TOP + .1, -.8), base: V(-.6, LEDGE - .1, -.8), corner: V(N0, TOP + .2, 0) }[name]; return L.clone().sub(cen).applyQuaternion(block.quaternion).add(block.position); };
+    const NORM = { west: V(0, 0, 1), north: V(-1, 0, 0), south: V(1, 0, 0), east: V(-.44, 0, -.9), top: V(0, 1, 0), base: V(0, -1, 0) };
     const facing = (k, from) => !NORM[k] || NORM[k].clone().applyQuaternion(block.quaternion).dot(from.clone().sub(anchor(k)).normalize()) > .12;
     const tick = t => { for (let i = 0; i < sp.count; i++) sp.array[i * 3 + 2] = .1 * Math.sin(sz[i * 3] * .5 + t) + .08 * Math.sin(sz[i * 3 + 1] * .9 + t * 1.3); sp.needsUpdate = true; };
     return { set, tick, anchor, facing, fullDrop: sc => yStart - pose(1, sc).c.y };

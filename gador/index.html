@@ -21,6 +21,7 @@ p{margin:0 0 .9em}p:last-child{margin-bottom:0}a{color:inherit}
 .hero{position:relative;min-height:100svh;display:grid;align-content:start;background:#2c77bd;color:#fff;overflow:hidden}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .hero div{position:relative;padding:max(34px,7svh) max(20px,5vw);max-width:900px;text-shadow:0 1px 14px #0b3a68cc}
+.hero .by{font-size:16px;font-weight:600}
 .hero p{font-size:clamp(18px,2.6vw,23px);line-height:1.4;max-width:30em;margin:14px 0 0}
 /* הסיפור */
 .story{position:relative;background:var(--sky)}
@@ -36,9 +37,9 @@ p{margin:0 0 .9em}p:last-child{margin-bottom:0}a{color:inherit}
 .hud span{background:#0c3253e0;color:#fff;border-radius:5px;padding:5px 10px;font-size:14px;font-variant-numeric:tabular-nums}
 .hud b{font-size:17px}
 .step{position:relative;height:190vh;height:190svh;pointer-events:none}
-.card{position:sticky;top:55vh;margin:0 14px;background:#fff;padding:16px 18px 18px;border-radius:8px;box-shadow:0 4px 24px #0006;pointer-events:auto}
-.card h3{font-size:23px;color:var(--rock)}
-.card small{display:block;color:var(--mut);font-size:14px;line-height:1.45;margin-top:.6em}
+.card{position:sticky;top:55vh;margin:0 14px;background:#ffffffb0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);padding:16px 18px 18px;border-radius:8px;box-shadow:0 2px 16px #0004;pointer-events:auto}
+.card h3{font-size:23px;color:#7a2c10}
+.card small{display:block;color:#332c27;font-size:14px;line-height:1.45;margin-top:.6em}
 @media(min-width:860px){.card{width:390px;margin:0 max(28px,5vw);padding:22px 26px 24px}.hud{right:auto;left:20px;top:20px}.card h3{font-size:27px}}
 /* טקסט ונתונים */
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:22px 28px;margin:28px 0}
@@ -60,6 +61,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--rock);displ
 .strat{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 16px}
 .strat>div:nth-child(odd){color:#fff;padding:10px;font-weight:700;font-size:15px;line-height:1.2}
 .strat>div:nth-child(even){padding:10px 0 18px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.5}
+.figs{display:grid;gap:28px;margin-top:36px}@media(min-width:700px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 img.f{width:100%;display:block;border-radius:6px;aspect-ratio:4/5;object-fit:cover}
 figure{margin:0}figcaption{font-size:14px;color:var(--mut);margin-top:6px;line-height:1.4}
 /* המעבדה */
@@ -84,15 +86,17 @@ button[aria-pressed=true]{background:var(--sun)}
 <body>
 <header class="hero"><img src="img/cells.jpg" alt="גוש כורכר גדול למרגלות מצוק, מתחת לשקע שנפער בשכבה העליונה"><div>
 <h1>הסלע שהסתובב ונפל</h1>
-<p>במצוק של שמורת חוף גדור חסר גוש של עשרות טונות. הוא מונח למטה, בתנוחה אחרת. סימני המריחה בחמרה מספרים איך הגיע לשם, ובראש הגוש יש רמז שמסבך את הסיפור.</p></div></header>
+<p>במצוק של שמורת חוף גדור חסר גוש של עשרות טונות. הוא מונח למטה, בתנוחה אחרת. סימני המריחה בחמרה מספרים איך הגיע לשם, ובראש הגוש יש רמז שמסבך את הסיפור.</p>
+<p class="by">נוצר על ידי בועז וקלוד</p></div></header>
 
 <main>
 <section class="story" id="story" aria-label="שחזור הנפילה">
 <div class="rail"><div class="stage" id="stage"><canvas id="cv" aria-label="הדמיה תלת-ממדית של המצוק והגוש"></canvas><div id="photos"></div><div class="hud" id="hud"></div></div></div>
 
-<div class="step" data-s="face"><div class="card"><h3>השקע והגוש</h3><p>המבט מהחוף מזרחה, כך שצפון משמאל. למעלה חסר קטע ברוחב של כחמישה מטרים. הדופן הצפונית שלו בהירה וטרייה. מתחתיו מונח הגוש.</p></div></div>
+<div class="step" data-s="face"><div class="card"><h3>השקע והגוש</h3><p>המבט מהחוף מזרחה, כך שצפון משמאל. למעלה חסר קטע באורך של שלושה עד ארבעה מטרים. הדופן הצפונית שלו בהירה וטרייה. מתחתיו מונח הגוש.</p></div></div>
+<div class="step" data-s="scar"><div class="card"><h3>השקע מלמעלה</h3><p>המבט מהמישור דרומה. אותו שקע צולם גם מהכיוון ההפוך, וחישוב לפי קו האופק משני הצדדים נתן מידות דומות.</p><p>הדופן האחורית אלכסונית: עמוקה בצפון, רדודה בדרום. מתחת לקצה הדרומי חסרה חמרה, כך שגם שם התמיכה חלשה.</p></div></div>
 <div class="step" data-s="layers"><div class="card"><h3>קשה על רך</h3><p>כך נראה המקום לפני הנפילה, בשחזור. למעלה "כיפה" של כורכר: חול דיונות שהתלכד בגיר. מתחתיה חמרה, קרקע אדומה ורכה בהרבה.</p><p>החמרה נשחקת מהר יותר, והכורכר נשאר תלוי מעליה.</p></div></div>
-<div class="step" data-s="before"><div class="card"><h3>הגוש שעמד ליפול</h3><p>לפי צורת השקע, הגוש היה טריז: עבה בצפון, כשלושה מטרים, והולך ונעשה דק לכיוון דרום.</p><p>הנקודה הלבנה מסמנת את הפינה העליונה הצפון-מערבית שלו. נעקוב אחריה.</p></div></div>
+<div class="step" data-s="before"><div class="card"><h3>הגוש שעמד ליפול</h3><p>לפי צורת השקע, הגוש היה טריז: עבה בצפון, כ-2.3 מטרים, והולך ונעשה דק לכיוון דרום.</p><p>הנקודה הלבנה מסמנת את הפינה העליונה הצפון-מערבית שלו. נעקוב אחריה.</p></div></div>
 <div class="step" data-s="crack"><div class="card"><h3>הצפון משתחרר ראשון</h3><p>זו ההשערה מהשטח, וצורת הטריז תומכת בה. הצד העבה והכבד ניתק, והקצה הדק בדרום עדיין החזיק.</p><p>גוש שמחובר רק בקצה אחד לא מחליק ישר. הוא מסתובב.</p></div></div>
 <div class="step" data-s="smear"><div class="card"><h3>החתימה בחמרה</h3><p>המבט מלמעלה מערבה, כך שצפון מימין. בסיס הגוש חרט את החמרה הרכה. בצד הדרומי הפסים מתעקלים, והם נפתחים כמו מניפה.</p><small>חלק מהמניפה הוא אשליה של פרספקטיבה. את העיקול עצמו קשה להסביר בהחלקה ישרה בלבד.</small></div></div>
 <div class="step" data-s="swing"><div class="card"><h3>דלת על ציר</h3><p>הפינה הצפונית נעה מערבה ולמטה, והגוש נפתח כמו דלת שהציר שלה בדרום-מזרח. כל נקודה בבסיס מציירת קשת.</p></div></div>
@@ -108,15 +112,15 @@ button[aria-pressed=true]{background:var(--sun)}
 <h2>תחילת הנפילה ברורה יותר מסופה</h2>
 <div class="col"><p>התמונות תומכות בהשערה שהצפון השתחרר קודם ושהגוש הסתובב סביב קצהו הדרומי. לגבי התנוחה הסופית יש שלוש אפשרויות, ולכל אחת יש מחיר.</p></div>
 <div class="ev" id="ev"></div>
-<div class="two" style="margin-top:36px"><div><h3>המסקנה מהתמונות</h3><p>סביר שהגוש גם התגלגל, ולא רק הסתובב על ציר אנכי. רמת הביטחון בינונית. כמה הוא הסתובב עד שנעצר נשאר פתוח: לפי פני הסלע והפרופורציות ייתכן שהסיבוב הסופי היה קטן בהרבה מ-90 מעלות.</p><p>לכן גם הזיהוי של הפינה הדרום-מערבית העליונה כפינה הצפון-מערבית המקורית אפשרי, אבל לא מוכח. הוא מדויק בסיבוב בלי גלגול. ככל שהגלגול גדל, הפינה עולה ואז עוברת לצד הצפוני.</p></div>
+<div class="two" style="margin-top:36px"><div><h3>המסקנה מהתמונות</h3><p>סביר שהגוש גם התגלגל, ולא רק הסתובב על ציר אנכי. רמת הביטחון בינונית. כמה הוא הסתובב עד שנעצר נשאר פתוח: לפי פני הסלע ייתכן שהסיבוב הסופי היה קטן בהרבה מ-90 מעלות.</p><p>לכן גם הזיהוי של הפינה הדרום-מערבית העליונה כפינה הצפון-מערבית המקורית אפשרי, אבל לא מוכח. הוא מדויק בסיבוב בלי גלגול. ככל שהגלגול גדל, הפינה עולה ואז עוברת לצד הצפוני.</p></div>
 <div><h3>מה יכריע</h3><ul><li><b>כיוון השכבות בתוך הגוש.</b> אם הפסים הדקים של הדיונה עומדים כמעט זקופים, היה גלגול. בפאה הדרומית יש קו שבירה כמעט אופקי; אם זו שכבה, זו ראיה נגד גלגול גדול.</li><li><b>צילום רחפן אנכי של המריחה.</b> הוא יבטל את הפרספקטיבה ויאפשר למדוד את מרכז הקשתות.</li><li><b>התאמת משטחי שבר.</b> סריקה של הדופן הצפונית בשקע מול הפאות השטוחות של הגוש.</li></ul></div></div>
-<div class="two" style="margin-top:36px"><figure><img class="f" loading="lazy" src="img/sun.jpg" alt="הגוש מצפון, פאה שטוחה ומעליה רכסים חדים"><figcaption>הפאה הצפונית, במבט דרומה: שטוחה, עם כתמים כהים. הרכסים החדים למעלה הם שולי השקערוריות.</figcaption></figure><figure><img class="f" loading="lazy" src="img/root.jpg" alt="שורש ארוך צמוד לפני הסלע"><figcaption>שורש על הפאה הדרום-מזרחית. שורשים חודרים לסדקים ולסלע שקרוב לפני השטח, ולכן זו כנראה פאה שהייתה חלשה עוד לפני הנפילה.</figcaption></figure></div>
+<div class="figs"><figure><img class="f" loading="lazy" src="img/sun.jpg" alt="הגוש מצפון, פאה שטוחה ומעליה רכסים חדים"><figcaption>הפאה הצפונית, במבט דרומה: שטוחה, עם כתמים כהים. הרכסים החדים למעלה הם שולי השקערוריות.</figcaption></figure><figure><img class="f" loading="lazy" src="img/root.jpg" alt="שורש ארוך צמוד לפני הסלע"><figcaption>שורש על הפאה הדרום-מזרחית. שורשים חודרים לסדקים ולסלע שקרוב לפני השטח, ולכן זו כנראה פאה שהייתה חלשה עוד לפני הנפילה.</figcaption></figure><figure><img class="f" loading="lazy" src="img/neighbors.jpg" alt="גושי כורכר גדולים על החוף, חלקם עומדים זקופים"><figcaption>גושים ותיקים יותר מצפון. באחדים הפסים נטויים מאוד או כמעט זקופים, סימן אפשרי לכך שהתגלגלו כשנפלו. זה לא מוכיח שכך קרה גם כאן.</figcaption></figure></div>
 </div></section>
 
 <section class="rocky"><div class="wrap">
 <h2>כמה הוא שוקל?</h2>
-<div class="col"><p>אין מדידה בשטח. האומדן נשען על אנשים שמופיעים בתמונות ומשמשים סרגל. טעות של 20% באורך הופכת לטעות של יותר מ-70% בנפח, לכן הטווח הסביר רחב: בערך 25 עד 70 טון.</p></div>
-<div class="sl"><div><label for="vol">נפח הגוש הראשי <output id="volO"></output></label><input type="range" id="vol" min="12" max="40" step="1" value="23"></div><div><label for="den">צפיפות הכורכר <output id="denO"></output></label><input type="range" id="den" min="1.5" max="2.1" step="0.05" value="1.8"></div></div>
+<div class="col"><p>אין מדידה בשטח. אורך השקע ועומקו חושבו מארבע תמונות, שתיים מכל צד, בהנחה שהמצלמה הוחזקה בגובה 1.6 מטר. עובי הכורכר הוערך לפי אדם שעמד על השפה. טעות של 20% בכל מידה הופכת לטעות של יותר מ-70% בנפח, לכן הטווח הסביר רחב: בערך 18 עד 45 טון.</p></div>
+<div class="sl"><div><label for="vol">נפח הגוש הראשי <output id="volO"></output></label><input type="range" id="vol" min="8" max="30" step="1" value="15"></div><div><label for="den">צפיפות הכורכר <output id="denO"></output></label><input type="range" id="den" min="1.5" max="2.1" step="0.05" value="1.8"></div></div>
 <div class="big" id="big" aria-live="polite"></div>
 <p class="col" style="font-size:15px;color:#5b4334">המהירות והאנרגיה הן גבול עליון, בלי חיכוך. בפועל חלק מהאנרגיה אבד בהחלקה על החמרה ובשבירת הציר. הצפיפות נבחרה מעט מתחת ל-1.85–2.12 טון למ"ק שנמדדו בכורכר של חומות ים, כי הגוש כאן מלא חללים.</p>
 </div></section>
@@ -124,14 +128,14 @@ button[aria-pressed=true]{background:var(--sun)}
 <section><div class="wrap">
 <h2>המצוק, מלמעלה למטה</h2>
 <div class="two"><div class="strat">
-<div style="background:#c98a5a">חול וקרום<br>עד ס"מ</div><div>כיסוי דק של חול. בקצה הדרומי של השקע נראה קו שממשיך אל תוך המישור, וייתכן שזה סדק.</div>
+<div style="background:#c98a5a">חול וקרום<br>עד ס"מ</div><div>כיסוי דק של חול. בקצה הדרומי של השקע יש קו באורך של כמטר לכיוון מזרח. סמוך לשפה הוא נראה כסדק פתוח, ובהמשכו אולי מונח שורש או ענף.</div>
 <div style="background:#b07a45;min-height:120px">כורכר<br>כ-3 מ'</div><div>חול קוורץ שהרוח הביאה וגיר הדביק. קשה יחסית, אבל נשבר בסדקים אנכיים. ממנו בא הגוש.</div>
 <div style="background:#c4683f">מעבר כתום<br>כ-1–2 מ'</div><div>חול חמרתי רך. כאן נמצאת מדרגת ההחלקה עם סימני המריחה.</div>
 <div style="background:#6d3626;min-height:130px">חמרה<br>כ-4–5 מ'</div><div>קרקע קדומה, אדומה מתחמוצות ברזל. מי גשם חורצים בה תלמים אנכיים, וכשהיא רטובה היא נחלשת.</div>
 <div style="background:#927043">בסיס<br>כ-1–2 מ'</div><div>חומר צהבהב ומחורר, קעור בתחתיתו.</div></div>
 <div><p>העוביים הם אומדן מהתמונות. גובה המצוק כולו כאן הוא בערך 11 מטר.</p>
 <p>בחתך שתוארך בגבעת אולגה הסמוכה, בעובי של כ-15 מטר, יחידת קרקע אחת קיבלה גילאים של כ-33 עד 56 אלף שנה. בשרון כולו תוארכו שכבות כורכר וחמרה לטווח של 35 עד 101 אלף שנה. את השכבות המסוימות שבתמונות לא תיארכו כאן, ולכן השיוך אליהן משוער.</p>
-<p><b>למה זה קורה.</b> המחזור מוכר במצוקי השרון: הגלים חותרים בבסיס, התמיכה נעלמת, הכורכר נסדק וקורס, והים מפנה את השברים. אז הכול מתחיל מחדש. לטווח ארוך הקצב נמוך, סנטימטרים בודדים בשנה, אבל הוא מגיע בקפיצות. הגוש הזה לבדו הזיז את שפת המצוק עד כ-3 מטרים באירוע אחד.</p></div></div>
+<p><b>למה זה קורה.</b> המחזור מוכר במצוקי השרון: הגלים חותרים בבסיס, התמיכה נעלמת, הכורכר נסדק וקורס, והים מפנה את השברים. אז הכול מתחיל מחדש. לטווח ארוך הקצב נמוך, סנטימטרים בודדים בשנה, אבל הוא מגיע בקפיצות. הגוש הזה לבדו הזיז את שפת המצוק עד כ-2.3 מטרים באירוע אחד.</p></div></div>
 <div style="background:#7c1f0b;color:#fff;padding:20px 22px;border-radius:8px;margin-top:34px"><h3>לא לעמוד שם</h3><p>דפנות השקע עדיין תלויות מעל חמרה חתורה, והגוש עצמו לא בהכרח יציב. רשות הטבע והגנים הציבה שלטי אזהרה ואסרה כניסה לכ-300 מטרים של חוף בשמורה בגלל סכנת התמוטטות. למדידות עדיף רחפן או צילום ממרחק, בתיאום עם הרשות.</p></div>
 </div></section>
 
@@ -142,12 +146,12 @@ button[aria-pressed=true]{background:var(--sun)}
 <div class="row" id="tog" role="group" aria-label="שכבות תצוגה"></div>
 <p class="note">זה שחזור קינמטי: המסלול נקבע לפי העדויות והמידות המשוערות, לא חושב במנוע פיזיקלי. משך ההחלקה אינו ידוע.</p></div></section>
 
-<section><div class="wrap src"><h3 style="color:var(--ink)">מקורות ומגבלות</h3><p>הניתוח מבוסס על 17 תמונות מהשטח ועל ההשערה של מי שצילם אותן. המקורות נקראו דרך תקצירים ותוצאות חיפוש, לא במלואם.</p><ul>
+<section><div class="wrap src"><h3 style="color:var(--ink)">מקורות ומגבלות</h3><p>הניתוח מבוסס על 21 תמונות מהשטח ועל ההשערה של מי שצילם אותן. המקורות נקראו דרך תקצירים ותוצאות חיפוש, לא במלואם.</p><ul>
 <li><a href="https://www.ias.co.il/?p=186448">סכנת התמוטטות המצוקים בשמורת חוף גדור</a>: שלטי האזהרה וסגירת החוף.</li>
 <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0277379100000366">תיארוך חתך גבעת אולגה</a> ו<a href="https://www.sciencedirect.com/science/article/abs/pii/S1040618201000799">כרונוסטרטיגרפיה של השרון</a>: גילאי השכבות.</li>
 <li><a href="https://www.mdpi.com/2076-3417/11/15/6892">בליית אבן כורכר בחומות ים</a>: צפיפות.</li>
 <li><a href="https://journals.flvc.org/jcr/article/download/80791/77947/91753">פרת ואלמגור, מצוק השרון</a>: מחזור הקריסה.</li>
-<li><a href="https://cris.haifa.ac.il/en/publications/geo-archaeological-markers-reveal-magnitude-and-rates-of-israeli-/">גלילי וצביאלי</a>: כ-2 ס"מ נסיגה בשנה ב-3,900 השנים האחרונות.</li></ul></div></section>
+<li><a href="https://cris.haifa.ac.il/en/publications/geo-archaeological-markers-reveal-magnitude-and-rates-of-israeli-/">גלילי וצביאלי</a>: כ-2 ס"מ נסיגה בשנה ב-3,900 השנים האחרונות.</li></ul><p style="margin-top:1.4em;font-weight:700;color:var(--ink)">נוצר על ידי בועז וקלוד</p></div></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="model.js"></script>
