@@ -109,7 +109,7 @@ const Rockfall = (() => {
     const vm = verts(N0, TIP), vt = verts(TIP, S0);
     const ctip = V((TIP + S0) / 2, LEDGE + CAP / 2, back((TIP + S0) / 2) / 2).sub(cen);
     // סימון הפינה העליונה הצפון-מערבית המקורית
-    const corner = V(N0, TOP, 0).sub(cen), dot = new T.Mesh(new T.SphereGeometry(.2, 20, 14), new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false, depthTest: false })); dot.position.copy(corner); dot.renderOrder = 9; block.add(dot);
+    const corner = V(N0, TOP, 0).sub(cen), dot = new T.Mesh(new T.SphereGeometry(.2, 20, 14), new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false, depthTest: false, transparent: true })); dot.position.copy(corner); dot.renderOrder = 9; block.add(dot);
     // שברים ואבק
     const debris = []; for (let i = 0; i < 46; i++) { const o = rock(.1 + .32 * h2(i, 5) ** 2, 0, 0, h2(i, 8) > .6 ? C.hamra : C.fresh, i); o.userData = { a: h2(i, 1) * 6.28, r: 1.9 + 2.3 * h2(i, 2), h: .8 + 2 * h2(i, 4) }; scene.add(o); debris.push(o); }
     const dustT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(226,180,140,.55)'); r.addColorStop(1, 'rgba(226,180,140,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
@@ -139,12 +139,13 @@ const Rockfall = (() => {
     }
 
     // סימני המריחה ומסלול הפינה
-    const sm = new T.MeshStandardMaterial({ color: L(0x8f4526), roughness: 1 }), cm2 = new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false });
-    let trails = [], path = null, key = '';
+    const sm = new T.MeshStandardMaterial({ color: L(0x8f4526), roughness: 1 }), cm2 = new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false, transparent: true });
+    let trails = [], run = [0], path = null, key = '';
     function retrace(sc) { const k = sc.yaw + '/' + sc.roll; if (k === key) return; key = k; trails.concat(path || []).forEach(o => { scene.remove(o); o.geometry.dispose(); }); trails = [];
       for (let i = 0; i < 13; i++) { const x = mix(N0 + .12, S0 - .35, i / 12), pts = [], us = []; for (const fz of [.12]) { const l = V(x, LEDGE, back(x) * fz).sub(cen); for (let u = 0; u <= REL; u += .02) { const p = pose(u, sc), w = l.clone().applyQuaternion(p.q).add(p.c); if (w.z > 1.35 || w.x < N0 - .1) break; if (!pts.length || w.distanceTo(pts[pts.length - 1]) > .1) { pts.push(V(w.x, rampY(w.z) + .05, w.z)); us.push(u); } } }
         if (pts.length < 3) continue; const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 50, .035 + .03 * h2(i, 77), 4), sm); o.userData.end = us[us.length - 1]; o.receiveShadow = true; scene.add(o); trails.push(o); }
-      const pp = []; for (let u = 0; u <= HIT; u += .01) { const p = pose(u, sc); pp.push(corner.clone().applyQuaternion(p.q).add(p.c)); } path = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 160, .045, 6), cm2); scene.add(path); }
+      // רק נקודות שזזו: נקודות זהות מפילות את העקומה ל-NaN. run שומר את אורך המסלול עד כל u
+      const pp = []; let len = 0, was = null; run = []; for (let i = 0; i <= 100; i++) { const p = pose(HIT * i / 100, sc), w = corner.clone().applyQuaternion(p.q).add(p.c); len += was ? w.distanceTo(was) : 0; was = w; run.push(len); if (!pp.length || w.distanceTo(pp[pp.length - 1]) > .03) pp.push(w); } path = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 160, .045, 6), cm2); scene.add(path); }
 
     // מי נגר שמתנקזים לפינה הצפון-מזרחית, והסדק שנפתח לאורך גב הגוש
     const wm = new T.MeshStandardMaterial({ color: L(0x2f8fd6), roughness: .2, emissive: L(0x1a5f9a), emissiveIntensity: .5 }), water = [];
@@ -162,15 +163,15 @@ const Rockfall = (() => {
       debris.forEach((d, i) => { const k = clamp((u - HIT + .02) / .16), a = d.userData; d.visible = k > 0; const x = .6 + Math.cos(a.a) * a.r * (.4 + .6 * k) * 1.15, z = 4.2 + Math.sin(a.a) * a.r * (.4 + .6 * k) * .75; d.position.set(x, groundY(x, z) + .12 + a.h * 4 * k * (1 - k), z); d.rotation.set(k * 5 + i, i, 0); });
       dust.forEach(d => { const k = clamp((u - HIT + .01) / .2), a = d.userData; d.visible = k > 0 && k < 1; d.material.opacity = .9 * (1 - k); d.scale.setScalar(1.5 + 4.5 * k); d.position.set(Math.cos(a.a) * (1 + 4 * a.r * k), .6 + 2.4 * k * a.r, 4.8 + Math.sin(a.a) * (1 + 3 * a.r * k)); });
       trails.forEach(t => { const n = t.geometry.index.count, f = clamp(u / t.userData.end); t.geometry.setDrawRange(0, Math.floor(n * f / 24) * 24); t.visible = f > .05; });
-      if (path) { path.visible = !!o.path; path.geometry.setDrawRange(0, Math.floor(path.geometry.index.count * clamp(u / HIT) / 36) * 36); } dot.visible = !!o.path;
+      if (path) { path.visible = !!o.path; path.geometry.setDrawRange(0, Math.floor(path.geometry.index.count * run[Math.floor(clamp(u / HIT) * 100)] / run[100] / 36) * 36); } dot.visible = !!o.path; dot.material.opacity = cm2.opacity = +o.path || 0;
       [main, tip].forEach(g => Object.values(g.userData.faces).forEach(f => f.material = o.faces ? f.userData.flat : f.userData.base)); man.visible = o.man !== false;
-      const wf = clamp(u / .08); water.forEach(w => { w.visible = u > .004 && u < .3; w.geometry.setDrawRange(0, Math.floor(w.geometry.index.count * wf / 30) * 30); });
+      const wf = clamp(u / .08), wd = clamp((u - .14) / .14); water.forEach(w => { const n = w.geometry.index.count, s = Math.floor(n * wd / 30) * 30; w.visible = u > .004 && wd < 1; w.geometry.setDrawRange(s, Math.floor(n * wf / 30) * 30 - s); });
       const gf = clamp((u - .05) / .07); gap.visible = gf > 0 && u < .16; gap.geometry.setDrawRange(0, Math.floor(gap.geometry.index.count * gf / 30) * 30);
       return { tilt: p.tilt, out: rim.clone().sub(cen).applyQuaternion(p.q).add(p.c).z - rim.z, drop: Math.max(0, yStart - p.c.y), pos: p.c };
     }
     const anchor = (name) => { const L = { west: V(-.6, LEDGE + 1.5, .1), north: V(N0 - .1, LEDGE + 1.5, -1.1), south: V(TIP, LEDGE + 1.5, -.5), east: V(-.6, LEDGE + 1.5, -1.7), top: V(-.6, TOP + .1, -.8), base: V(-.6, LEDGE - .1, -.8), corner: V(N0, TOP + .2, 0) }[name]; return L.clone().sub(cen).applyQuaternion(block.quaternion).add(block.position); };
     const NORM = { west: V(0, 0, 1), north: V(-1, 0, 0), south: V(1, 0, 0), east: V(-.44, 0, -.9), top: V(0, 1, 0), base: V(0, -1, 0) };
-    const facing = (k, from) => !NORM[k] || NORM[k].clone().applyQuaternion(block.quaternion).dot(from.clone().sub(anchor(k)).normalize()) > .12;
+    const facing = (k, from) => !NORM[k] ? 1 : clamp((NORM[k].clone().applyQuaternion(block.quaternion).dot(from.clone().sub(anchor(k)).normalize()) - .06) / .16);   // 0 עד 1, כדי שתווית תדעך ולא תיעלם
     const tick = t => { for (let i = 0; i < sp.count; i++) sp.array[i * 3 + 2] = .1 * Math.sin(sz[i * 3] * .5 + t) + .08 * Math.sin(sz[i * 3 + 1] * .9 + t * 1.3); sp.needsUpdate = true; };
     return { set, tick, anchor, facing, fullDrop: sc => yStart - pose(1, sc).c.y };
   }

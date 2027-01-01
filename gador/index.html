@@ -29,15 +29,15 @@ p{margin:0 0 .9em}p:last-child{margin-bottom:0}a{color:inherit}
 .rail{position:absolute;inset:0}
 .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:linear-gradient(#2a72b8,#8dbfe6 70%)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ph{position:absolute;inset:0;background:#8a4c30;opacity:0;visibility:hidden}
+.ph{position:absolute;inset:0;background:#8a4c30;opacity:0;visibility:hidden;will-change:opacity}#photos{position:absolute;inset:0;isolation:isolate;pointer-events:none}
 .ph svg{width:100%;height:100%;display:block;direction:rtl}
 .ph text{font:700 52px Assistant,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#2a140c;stroke-width:12px;stroke-linejoin:round;text-anchor:middle}
 .ph path{fill:none;stroke:var(--sun);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.lab{position:absolute;inset:0 auto auto 0;pointer-events:none;background:#fff;color:var(--ink);font-weight:700;font-size:14px;line-height:1.2;padding:5px 9px;border-radius:5px;white-space:nowrap;box-shadow:0 1px 5px #0005;opacity:0}
+.lab{position:absolute;inset:0 auto auto 0;pointer-events:none;background:#fff;color:var(--ink);font-weight:700;font-size:14px;line-height:1.2;padding:5px 9px;border-radius:5px;white-space:nowrap;box-shadow:0 1px 5px #0005;opacity:0;will-change:transform}
 .hud{position:absolute;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;opacity:0;transition:opacity .25s}
 .hud span{background:#0c3253e0;color:#fff;border-radius:5px;padding:5px 10px;font-size:14px;font-variant-numeric:tabular-nums}
 .hud b{font-size:17px}
-.step{position:relative;height:190vh;height:190svh;pointer-events:none}
+.step{position:relative;height:200vh;height:200svh;padding-bottom:40vh;padding-bottom:40svh;pointer-events:none}.step:last-of-type{padding-bottom:0}
 .card{position:sticky;top:55vh;margin:0 14px;background:#ffffffb0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);padding:16px 18px 18px;border-radius:8px;box-shadow:0 2px 16px #0004;pointer-events:auto}
 .card h3{font-size:23px;color:#7a2c10}
 .card small{display:block;color:#332c27;font-size:14px;line-height:1.45;margin-top:.6em}
@@ -110,13 +110,13 @@ html[lang=en] .card,html[lang=en] .ph svg,html[lang=en] .rain .e b{direction:ltr
 
 <div class="step" data-s="face"><div class="card"><h3>השקע והגוש</h3><p>המבט מהחוף מזרחה, כך שצפון משמאל. למעלה חסר קטע באורך של שלושה עד ארבעה מטרים, ומתחתיו מונח הגוש.</p><p>הוא לא נפל בבת אחת. התמונות מלפני הקריסה מראות שני שלבים.</p></div></div>
 <div class="step" data-s="layers"><div class="card"><h3>קשה על רך</h3><p>כך נראה המקום לפני הכול, בשחזור. למעלה "כיפה" של כורכר: חול דיונות שהתלכד בגיר. מתחתיה חמרה, קרקע אדומה ורכה בהרבה.</p><p>החמרה נשחקת מהר יותר, והכורכר נשאר תלוי מעליה.</p></div></div>
-<div class="step" data-s="rain"><div class="card"><h3>שבוע של גשם</h3><p>המים על המישור התנקזו לחריץ בפינה הצפון-מזרחית של הגוש. הם נכנסו לסדק שמאחוריו והרטיבו את החמרה שמתחתיו.</p><p>לפי נתוני מזג אוויר, כ-227 מ"מ ירדו כאן מתחילת דצמבר ועד יום הניתוק.</p><p>חמרה רטובה חלשה בהרבה. הגוש איבד גם את האחיזה מאחור וגם את החיכוך מלמטה.</p></div></div>
+<div class="step" data-s="rain"><div class="card"><h3>שבוע של גשם</h3><p>המים על המישור התנקזו לחריץ בפינה הצפון-מזרחית של הגוש. הם נכנסו לסדק שמאחוריו והרטיבו את החמרה שמתחתיו.</p><p>לפי נתוני מזג אוויר, 206 עד 227 מ"מ ירדו כאן מתחילת דצמבר ועד הניתוק.</p><p>חמרה רטובה חלשה בהרבה. הגוש איבד גם את האחיזה מאחור וגם את החיכוך מלמטה.</p></div></div>
 <div class="step" data-s="slide"><div class="card"><h3>17 בדצמבר: החלקה ראשונה</h3><p>הגוש החליק לכיוון הים, נטה קדימה ונעצר. הוא כמעט לא הסתובב: הצד הצפוני התקדם רק מעט יותר מהדרומי.</p></div></div>
 <div class="step" data-s="stuckS"><div class="card"><h3>תקוע על השפה</h3><p>מבט דרומה, לפני הקריסה. הגוש עומד על המדרגה ורחוק כ-1.5 עד 1.8 מטר מהמקום שממנו נתלש.</p><p>מאחוריו נפער רווח, והמישור מסביב עוד לח.</p></div></div>
 <div class="step" data-s="stuckN"><div class="card"><h3>אותו גוש, מהצד השני</h3><p>מבט צפונה. הגג הוא משטח חול ישר עם כתמים כהים, ועכשיו הוא נוטה לים. הקצה הדרומי מחורר ומלא שורשים.</p><small>הפרטים האלה חשובים: לפיהם אפשר לזהות כל פאה אחרי הנפילה.</small></div></div>
 <div class="step" data-s="hold"><div class="card"><h3>13 ימים על הקצה</h3><p>מהתמונות מלפני הקריסה חושבה הנטייה: בערך 20 מעלות. חלק מהבסיס כבר בלט מעבר לשפת המדרגה.</p><p>החיכוך בחמרה הוא מה שהחזיק עשרות טונות במקום.</p></div></div>
 <div class="step" data-s="smear"><div class="card"><h3>החתימה בחמרה</h3><p>אחרי הקריסה נחשפה המדרגה. המבט מערבה, כך שצפון מימין. בסיס הגוש חרט בה פסים, ובצד הדרומי הם מתעקלים.</p><p>העיקול מתאים לסיבוב. בתמונות הביניים הגוש כמעט לא הסתובב, ולכן הסיבוב קרה כנראה בהחלקה האחרונה.</p><small>חלק מהמניפה הוא אשליה של פרספקטיבה.</small></div></div>
-<div class="step" data-s="slip"><div class="card"><h3>30 בדצמבר: הגוש משתחרר</h3><p>אחרי עשרה ימים כמעט יבשים הגשם חזר, כ-53 מ"מ בשלושה ימים.</p><p>הגוש מחליק שוב. הצד הצפוני, הכבד יותר, יוצא ראשון מעל השפה, והדרומי נגרר אחריו.</p></div></div>
+<div class="step" data-s="slip"><div class="card"><h3>30 בדצמבר: הגוש משתחרר</h3><p>אחרי עשרה ימים כמעט יבשים הגשם חזר, 33 עד 53 מ"מ לפני הנפילה.</p><p>הגוש מחליק שוב. הצד הצפוני, הכבד יותר, יוצא ראשון מעל השפה, והדרומי נגרר אחריו.</p></div></div>
 <div class="step" data-s="fall"><div class="card"><h3>קצת יותר משנייה באוויר</h3><p>מרכז הכובד יורד כ-<span data-v="drop">7</span> מטרים, והגוש מתהפך בדרך. המהירות בפגיעה היא עשרות קמ"ש.</p><small>את הנפילה עצמה אף אחד לא צילם. כאן מוצג המסלול הקצר ביותר בין התנוחה התקועה לתנוחה של היום.</small></div></div>
 <div class="step" data-s="land"><div class="card"><h3>על החוף</h3><p>בפגיעה נשברים הקצה הדק ושולי הגוש, וסביבו נערמים שברי כורכר וחמרה. הדמות לידו היא בגובה 1.75 מטר.</p></div></div>
 <div class="step" data-s="cells"><div class="card"><h3>מה שפנה לים, פונה לשמיים</h3><p>בראש הגוש יש היום שקערוריות עם רכסים חדים. כאלה יש במצוק השכן רק בפאה שפונה לים, שם הרוח והמלח חוצבים בסלע.</p></div></div>
@@ -131,15 +131,15 @@ html[lang=en] .card,html[lang=en] .ph svg,html[lang=en] .rain .e b{direction:ltr
 <div class="rain" id="rain" tabindex="0" role="group" aria-label="גרף עמודות של גשם יומי, 1 עד 30 בדצמבר 2026. חצים ימינה ושמאלה עוברים בין ימים."></div>
 <p class="read" id="read" aria-live="polite"></p>
 <div class="col"><details><summary>כל הנתונים במספרים</summary><div class="tb" id="tb"></div></details>
-<p style="font-size:15px;color:var(--mut)">הצירוף של הזמנים חזק, אבל הוא לא הוכחה. הנתונים הם הערכה של מודל מזג אוויר לריבוע שטח סביב השמורה, לא מדידה במקום, ולכן הכמויות מקורבות.</p></div>
+<p style="font-size:15px;color:var(--mut)">הצירוף של הזמנים חזק, אבל הוא לא הוכחה. הנתונים הם הערכה של מודל מזג אוויר לריבוע שטח סביב השמורה, לא מדידה במקום, ולכן הכמויות מקורבות. השעה המדויקת לא ידועה, ולכן הכמויות עד לכל אירוע ניתנות כטווח: בלי הגשם של אותו יום או איתו.</p></div>
 </div></section>
 
 <section style="border-top:1px solid var(--line)"><div class="wrap">
 <h2>איך יודעים איזו פאה היא איזו</h2>
 <div class="col"><p>התמונות מלפני הקריסה מראות את הגג, את הגב ואת הקצה הדרומי. השוואה שלהן לגוש של היום נותנת את התנוחה הסופית.</p></div>
 <div class="ev" id="ev"></div>
-<div class="two" style="margin-top:36px"><div><h3>מה בטוח ומה פחות</h3><ul><li><b>נראה בתמונות:</b> הגוש החליק, נטה לים ונתקע לפני שנפל.</li><li><b>חושב מהתמונות:</b> תזוזה של 1.5–1.8 מטר, נטייה של 15–25 מעלות וסיבוב של מעלות בודדות. החישוב מניח מצלמה בגובה 1.55 מטר.</li><li><b>לפי עדות בועז:</b> שבוע הגשם, ניקוז המים לפינה, הניתוק ב-17.12.2026 והקריסה ב-30.12.2026.</li><li><b>מסקנה, בביטחון בינוני עד גבוה:</b> התנוחה הסופית.</li><li><b>לא ידוע:</b> הדרך שבה הגוש התהפך באוויר, ומה היה הגורם האחרון ששחרר אותו. הגשם של 28–30 בדצמבר הוא ההסבר הסביר.</li></ul></div>
-<div><h3>מה עוד יעזור</h3><ul><li><b>שעות הניתוק והקריסה.</b> איתן אפשר להשוות לגשם לפי שעה, מתחנת מדידה קרובה.</li><li><b>תקריב של הפאה הצפונית והמזרחית.</b> התאמה של כתם או שורש מסוים תהפוך את הזיהוי לוודאי.</li><li><b>צילום רחפן של המדרגה.</b> הוא יאפשר למדוד את עיקול הפסים בלי פרספקטיבה.</li></ul></div></div>
+<div class="two" style="margin-top:36px"><div><h3>מה בטוח ומה פחות</h3><ul><li><b>נראה בתמונות:</b> הגוש החליק, נטה לים ונתקע לפני שנפל.</li><li><b>חושב מהתמונות:</b> תזוזה של 1.5–1.8 מטר, נטייה של 15–25 מעלות וסיבוב של מעלות בודדות. החישוב מניח מצלמה בגובה 1.55 מטר.</li><li><b>לפי עדות בועז:</b> שבוע הגשם, ניקוז המים לפינה, הניתוק ב-17.12.2026 והקריסה ב-30.12.2026, בלילה או לפנות בוקר.</li><li><b>מסקנה, בביטחון בינוני עד גבוה:</b> התנוחה הסופית.</li><li><b>לא ידוע:</b> הדרך שבה הגוש התהפך באוויר, ומה היה הגורם האחרון ששחרר אותו. הגשם של 28–30 בדצמבר הוא ההסבר הסביר.</li></ul></div>
+<div><h3>מה עוד יעזור</h3><ul><li><b>נתוני גשם לפי שעה</b> מתחנת מדידה קרובה. הם יראו כמה ירד באותם לילות לפני הבוקר.</li><li><b>תקריב של הפאה הצפונית והמזרחית.</b> התאמה של כתם או שורש מסוים תהפוך את הזיהוי לוודאי.</li><li><b>צילום רחפן של המדרגה.</b> הוא יאפשר למדוד את עיקול הפסים בלי פרספקטיבה.</li></ul></div></div>
 <div class="figs"><figure><img class="f" loading="lazy" src="img/scar.jpg" alt="השקע במישור במבט דרומה, אחרי הקריסה"><figcaption>אותו מקום אחרי הקריסה, במבט דרומה. השקע עמוק בצפון ומתחדד לדרום.</figcaption></figure><figure><img class="f" loading="lazy" src="img/west.jpg" alt="הגוש מהחוף, פאה מחוררת ומתחתיה שבר בהיר"><figcaption>הפאה שפונה היום לים: סלע ישן ומחורר, ולמטה משמאל שבר בהיר וטרי.</figcaption></figure><figure><img class="f" loading="lazy" src="img/neighbors.jpg" alt="גושי כורכר גדולים על החוף, חלקם עומדים זקופים"><figcaption>גושים ותיקים יותר מצפון. באחדים השכבות כמעט זקופות, סימן שגם הם כנראה התהפכו.</figcaption></figure></div>
 </div></section>
 

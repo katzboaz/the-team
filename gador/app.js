@@ -54,11 +54,12 @@ let rainText;
   el.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); show(at + k); } }); show(16); }
 
 /* ---------- סצנה ---------- */
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
 let R, model, scene, cam, cv = $('cv'), mode = 'story', dropOf = () => 7;
 try {
   R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
   R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25;
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
   scene = new THREE.Scene(); scene.fog = new THREE.Fog(new THREE.Color(0x7db6e4).convertSRGBToLinear(), 45, 120);
   scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x8a5a40, .8));
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.9); sun.position.set(14, 22, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
@@ -74,32 +75,40 @@ function drawLabels(L, op, w, h, host) {
   for (const k in labs) if (!L || !L[k]) labs[k].style.opacity = 0;
   for (const k in L || {}) { const el = label(k); if (el.parentNode !== host) host.insertBefore(el, $('photos').parentNode === host ? $('photos') : null);
     const tx = T(L[k]); if (el.textContent !== tx) el.textContent = tx; const p = (PT[k] || (() => model.anchor(k)))().project(cam); const x = clamp((p.x + 1) / 2 * w, 62, w - 62), y = (1 - p.y) / 2 * h;
-    el.style.transform = `translate(${x}px,${y}px) translate(-50%,-130%)`; el.style.opacity = p.z < 1 && (PT[k] || model.facing(k, cam.position)) ? op : 0; } }
+    el.style.transform = `translate(${x}px,${y}px) translate(-50%,-130%)`; el.style.opacity = p.z < 1 ? op * (PT[k] ? 1 : model.facing(k, cam.position)) : 0; } }
 
-const hud = (el, s) => { const t = `<span>${T('לכיוון הים')} <b>${s.out.toFixed(1)}</b> ${T("מ'")}</span><span>${T('נטייה')} <b>${Math.round(s.tilt)}°</b></span><span>${T('ירידה')} <b>${s.drop.toFixed(1)}</b> ${T("מ'")}</span>`; if (el.innerHTML !== t) el.innerHTML = t; };
+const hud = (el, s) => { const t = `<span>${T('לכיוון הים')} <b>${s.out.toFixed(1)}</b> ${T("מ'")}</span><span>${T('נטייה')} <b>${Math.round(s.tilt)}°</b></span><span>${T('ירידה')} <b>${s.drop.toFixed(1)}</b> ${T("מ'")}</span>`; if (el._t !== t) el.innerHTML = el._t = t; };
 let cw = 0, ch = 0;
 function size(host) { const w = host.clientWidth, h = host.clientHeight; if (w !== cw || h !== ch) { cw = w; ch = h; R.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return [w, h]; }
 
 /* ---------- גלילה ---------- */
-let vh = innerHeight, vw = 0;
-function layout() { if (innerWidth === vw && Math.abs(innerHeight - vh) < 130) return; vw = innerWidth; vh = innerHeight; const wide = vw >= 860;
-  steps.forEach(s => { const c = s.firstElementChild; c.style.top = Math.max(8, wide ? (vh - c.offsetHeight) / 2 : vh - c.offsetHeight - 14) + 'px'; });
+/* vh הוא גובה המסך הקטן (svh), כדי ששורת הכתובת של הנייד לא תזיז כלום. tops: תחילת כל שלב במסמך. */
+let vh = innerHeight, vw = 0, tops = [], ends = [], lay = '';
+function layout(force) { const wide = innerWidth >= 860, H = steps[0].offsetHeight / 2, k = innerWidth + '/' + H; if (k === lay && force !== true) return; lay = k; vw = innerWidth; vh = H;
+  const y0 = $('story').getBoundingClientRect().top + scrollY;
+  steps.forEach((s, i) => { const c = s.firstElementChild, h = c.offsetHeight, top = Math.max(8, wide ? (vh - h) / 2 : vh - h - 14); c.style.top = top + 'px'; tops[i] = y0 + s.offsetTop; ends[i] = tops[i] + s.offsetHeight - vh * .4 - top - h; });
   document.querySelectorAll('.ph svg').forEach(s => { s.setAttribute('viewBox', '0 0 1506 2000'); s.setAttribute('preserveAspectRatio', wide ? 'xMidYMid meet' : 'xMidYMin slice'); s.style.width = wide ? '66%' : '100%'; s.style.height = wide ? '100%' : Math.min(vh, vw * 2000 / 1506) + 'px'; s.parentNode.style.direction = 'ltr'; }); }
-addEventListener('resize', layout); layout(); document.fonts && document.fonts.ready.then(() => { vw = 0; layout(); });
+addEventListener('resize', layout); layout(); document.fonts && document.fonts.ready.then(() => layout(true)); window.ResizeObserver && new ResizeObserver(() => layout(true)).observe(document.querySelector('.hero'));
 
-const v3 = a => new THREE.Vector3(...a);
-function story() {
-  const f = steps.map(s => { const r = s.getBoundingClientRect(); return clamp((vh - r.top) / r.height); });
-  let i = 0; f.forEach((x, k) => { if (x > 0) i = k; });
-  const t = ease(clamp(f[i] / .62)), a = ST[keys[Math.max(0, i - 1)]], b = ST[keys[i]], on = clamp((f[i] - .05) / .2);
-  keys.forEach((k, j) => { if (!ST[k].ph) return; const o = (j === 0 ? 1 : clamp((f[j] - .05) / .2)) * (j < keys.length - 1 ? 1 - clamp((f[j + 1] - .05) / .2) : 1), e = $('ph-' + k); e.style.opacity = o; e.style.visibility = o > 0 ? 'visible' : 'hidden'; });
-  if (!model) return;
+const v3 = a => new THREE.Vector3(...a), setO = (e, o) => { if (e._o !== o) e.style.opacity = e._o = o; };
+let Sy = null;   // גלילה מרוככת: הסצנה עוקבת אחרי האצבע או הגלגלת בלי קפיצות
+function story(dt) {
+  const y = scrollY; Sy = Sy === null || calm.matches || Math.abs(y - Sy) > vh * 1.5 ? y : mix(Sy, y, 1 - Math.exp(-dt * 11)); if (Math.abs(y - Sy) < .3) Sy = y;
+  steps.forEach((s, j) => j < steps.length - 1 && setO(s.firstElementChild, +(1 - clamp((y - ends[j] - vh * .08) / (vh * .34))).toFixed(3)));
+  let i = 0; tops.forEach((t, k) => { if (Sy + vh > t) i = k; });
+  /* p: כמה מסכים נגללו מאז שהשלב הופיע. התמונה מתחלפת בין .08 ל-.5, המצלמה מגיעה ב-1.05 */
+  const p = (Sy + vh - tops[i]) / vh, t = ease(clamp(p / 1.05)), on = i ? ease(clamp((p - .08) / .42)) : 1, a = ST[keys[Math.max(0, i - 1)]], b = ST[keys[i]];
+  keys.forEach((k, j) => { if (!ST[k].ph) return; const e = $('ph-' + k), o = j === i ? on : j === i - 1 ? (b.ph ? +(on < 1) : 1 - on) : 0, near = Math.abs(j - i) < 2;
+    if (e._v !== near) e.style.visibility = (e._v = near) ? 'visible' : 'hidden'; e.style.zIndex = j === i ? 2 : 1; setO(e, Math.max(o, .001)); });   // שכן שקוף כמעט לגמרי כבר מפוענח, ולכן לא נתקע כשהוא נכנס
+  $('hud').style.opacity = b.hud && !b.ph ? 1 : 0;
+  if (!model || b.ph && on === 1) return false;   // תמונה מכסה הכול, אין מה לצייר
   const [w, h] = size($('stage')), wide = w >= 860;
-  const u = mix(a.u, b.u, b.ph ? 1 : t), s = model.set(u, SC, { path: b.path, faces: b.faces && (on > .9 || a.faces), man: true });
+  const s = pose(mix(a.u, b.u, b.ph ? +(on === 1) : t), { path: b.ph ? a.path || 0 : mix(a.path || 0, b.path || 0, on), faces: b.ph ? a.faces : b.faces, man: true });
   const pos = v3(a.cam[0]).lerp(v3(b.cam[0]), t), tar = v3(a.cam[1]).lerp(v3(b.cam[1]), t);
   const k = clamp(1.02 / cam.aspect, .95, 1.75); pos.sub(tar).multiplyScalar(k).add(tar); cam.position.copy(pos); cam.lookAt(tar);
   wide ? cam.setViewOffset(w, h, w * .15, 0, w, h) : cam.setViewOffset(w, h, 0, h * .17, w, h);
-  cam.updateMatrixWorld(); drawLabels(b.lab, on, w, h, $('stage')); hud($('hud'), s); $('hud').style.opacity = b.hud ? 1 : 0;
+  const out = i ? 1 - clamp(p / .2) : 0;   // התוויות הקודמות נעלמות לפני שהחדשות נכנסות
+  cam.updateMatrixWorld(); drawLabels(out > 0 ? a.lab : b.lab, out > 0 ? out : clamp((p - .3) / .35), w, h, $('stage')); if (b.hud) hud($('hud'), s); return true;
 }
 
 /* ---------- המעבדה ---------- */
@@ -128,7 +137,7 @@ function lab(dt) {
   const [w, h] = size(V); if (X.play) { X.u += dt / (X.u > .56 && X.u < .8 ? 8 : 11); if (X.u >= 1) { X.u = 1; X.play = false; } sync(); }
   if (goal) { const k = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1 - Math.exp(-dt * 6); let d = 0; for (const g in goal) { X[g] = mix(X[g], goal[g], k); d += Math.abs(X[g] - goal[g]); } if (d < .02) goal = null; }
   const r = X.r * clamp(1 / cam.aspect, .9, 1.45); cam.clearViewOffset(); cam.position.set(X.tx + r * Math.sin(X.ph) * Math.sin(X.th), Math.max(.9, X.ty + r * Math.cos(X.ph)), X.tz + r * Math.sin(X.ph) * Math.cos(X.th)); cam.lookAt(X.tx, X.ty, X.tz); cam.updateMatrixWorld();
-  const s = model.set(X.u, SC, X); hud($('hud2'), s); drawLabels(X.faces ? { west: 'פאה ימית', top: 'גג', base: 'בסיס', north: 'צפון מקורי', south: 'דרום מקורי', east: 'גב' } : null, 1, w, h, V);
+  const s = pose(X.u, X); hud($('hud2'), s); drawLabels(X.faces ? { west: 'פאה ימית', top: 'גג', base: 'בסיס', north: 'צפון מקורי', south: 'דרום מקורי', east: 'גב' } : null, 1, w, h, V);
 }
 
 /* ---------- משקל ---------- */
@@ -146,13 +155,22 @@ const TITLE = document.title;
 function setLang(en) { const y = scrollY / (document.documentElement.scrollHeight - innerHeight || 1); EN = en; const d = document.documentElement; d.lang = en ? 'en' : 'he'; d.dir = en ? 'ltr' : 'rtl'; document.title = T(TITLE);
   NODES.forEach(([n, raw, k]) => n.data = en ? raw.replace(k, () => T(k)) : raw); ATTR.forEach(([e, a, v]) => e.setAttribute(a, T(v)));
   document.querySelectorAll('.lang').forEach(b => { b.textContent = en ? 'עברית' : 'English'; b.lang = en ? 'he' : 'en'; });
-  weight(); sync(); rainText(); vw = 0; layout(); scrollTo(0, y * (d.scrollHeight - innerHeight)); }
+  weight(); sync(); rainText(); layout(true); scrollTo(0, y * (d.scrollHeight - innerHeight)); }
 document.querySelectorAll('.lang').forEach(b => b.onclick = () => setLang(!EN)); if (EN) setLang(true);
 
+/* הצללים מחושבים מחדש רק כשמשהו זז */
+let shKey = ''; const pose = (u, o) => { const k = u.toFixed(5) + !!o.man; if (k !== shKey) { shKey = k; R.shadowMap.needsUpdate = true; } return model.set(u, SC, o); };
+
 /* ---------- לולאה: קנבס אחד שעובר בין הסיפור למעבדה ---------- */
-let last = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)'); const seen = el => { const r = el.getBoundingClientRect(); return Math.min(innerHeight, r.bottom) - Math.max(0, r.top); };
-function frame(t) { requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000); last = t; const a = seen($('story')), b = seen(V); if (a <= 0 && b <= 0) return;
-  const m = b > 0 && b > a ? 'lab' : 'story'; if (m !== mode && model) { mode = m; const host = m === 'lab' ? V : $('stage'); host.insertBefore(cv, host.firstChild); cw = 0; pts.clear(); for (const k in labs) labs[k].style.opacity = 0; }
-  m === 'lab' ? model && lab(dt) : story(); if (model) { calm.matches || model.tick(t / 1400); R.render(scene, cam); } }
+let last = 0; const seen = el => { const r = el.getBoundingClientRect(); return Math.min(innerHeight, r.bottom) - Math.max(0, r.top); };
+/* ציור מוקדם של מצבים מייצגים בזמן הפתיח, כדי שחומרים וטקסטורות לא ייטענו באמצע גלילה */
+const warm = model ? [[.1, {}], [.36, { path: 1 }], [.85, { path: 1 }], [1, { faces: 1 }], [0, {}]] : [];
+function frame(t) { requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000); last = t; const a = seen($('story')), b = seen(V), off = a <= 0 && b <= 0, m = b > a ? 'lab' : 'story';
+  if (a <= 0) Sy = null;
+  if (warm.length) { const [u, o] = warm.shift(), c = ST.slide.cam; size(mode === 'lab' ? V : $('stage')); cam.position.set(...c[0]); cam.lookAt(...c[1]); pose(u, { man: true, ...o }); R.render(scene, cam); }
+  /* הקנבס עובר מקום כשאף אחד משניהם לא על המסך */
+  const move = m !== mode && model; if (move) { mode = m; const host = m === 'lab' ? V : $('stage'); host.insertBefore(cv, host.firstChild); cw = 0; pts.clear(); for (const k in labs) labs[k].style.opacity = 0; }
+  if (off && !move) return;
+  const draw = m === 'lab' ? model && (lab(dt), true) : story(dt); if (draw) { calm.matches || model.tick(t / 1400); R.render(scene, cam); } }
 requestAnimationFrame(frame);
 }
