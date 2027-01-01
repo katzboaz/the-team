@@ -117,23 +117,25 @@ const Rockfall = (() => {
 
     /* ---------- תנועה ---------- */
     const Y = V(0, 1, 0), qy = new T.Quaternion(), qr = new T.Quaternion(), ax = V(), tmp = V();
-    const hinge = V(S0, LEDGE, -DS / 2);
     const minY = (q, c, vs, f) => { let y = -99; for (const v of vs) { tmp.copy(v).applyQuaternion(q); y = Math.max(y, f(c.x + tmp.x, c.z + tmp.z) - tmp.y); } return y; };
     const surf = (x, z) => Math.max(rampY(z), groundY(x, z));
-    const REL = .56, HIT = .8;                           // ניתוק הציר, פגיעה
+    const REL = .64, HIT = .8, RAD = Math.PI / 180;     // היציאה מהמדרגה, פגיעה
+    // שלב ראשון: נמדד מהתמונות. שלב שני: משוער
+    const STUCK = { z: 1.15, yaw: 6, tilt: 20 }, SLIP = { z: 1.0, yaw: 24, tilt: 18 };
     function quat(yaw, roll) { qy.setFromAxisAngle(Y, yaw); ax.set(Math.sin(yaw), 0, Math.cos(yaw)).cross(Y).normalize(); qr.setFromAxisAngle(ax, roll); return qr.clone().multiply(qy); }
     function pose(u, sc) {
-      const yawF = sc.yaw * Math.PI / 180, rollF = sc.roll * Math.PI / 180;
-      const s = u < .12 ? .05 * ss(0, .12, u) : mix(.05, 1, ((u - .12) / (REL - .12)) ** 1.5);
-      const atRel = .9 * yawF, yawNow = u < REL ? atRel * clamp(s) : mix(atRel, yawF, ss(REL, HIT, u));
-      const center = (yaw, k) => { const need = 1.9, h = hinge.clone(); const o = cen.clone().sub(hinge).applyAxisAngle(Y, yaw); const end = cen.clone().sub(hinge).applyAxisAngle(Y, atRel); h.z += Math.max(.7, need - (hinge.z + end.z)) * k ** 1.3; h.x += .2 * k; return h.add(o); };
-      const c = V(); let q;
-      if (u < REL) { c.copy(center(yawNow, clamp(s))); const sag = .12 * ss(.25, REL, u); q = quat(yawNow, 0); q.premultiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), sag)); c.y = Math.max(LEDGE + CAP / 2 - .5 * clamp(s), minY(q, c, vm.concat(vt), (x, z) => z < 1.6 ? rampY(z) : -9) - .25 * clamp(s)); if (u < .12) c.y = LEDGE + CAP / 2; }
-      else { const a = pose(REL - 1e-4, sc), f = (u - REL) / (HIT - REL), k = clamp(f); const qa = a.q, qe = quat(yawF, rollF);
-        q = qa.clone().slerp(qe, k ** .9); const ex = V(-.2, 0, 5.1), sink = .28 * Math.abs(Math.sin(2 * rollF)) + .12 * Math.sin(rollF); ex.y = minY(qe, ex, vm, groundY) - .18 - sink;
-        c.set(mix(a.c.x, ex.x, k), 0, mix(a.c.z, ex.z, k ** .8)); c.y = mix(a.c.y, ex.y, k * k);
-        if (f < 1) c.y = Math.max(c.y, minY(q, c, vm, groundY) - .18 - sink); else { const b = (u - HIT) / .07; c.y = ex.y + (b < 1 ? .16 * Math.sin(Math.PI * b) : 0); } }
-      return { q, c, yaw: yawNow * 180 / Math.PI, roll: u < REL ? 0 : sc.roll * clamp((u - REL) / (HIT - REL)) };
+      const a = ss(.12, .36, u), b = clamp((u - .56) / (REL - .56)) ** 1.5, c = V(); let q;
+      if (u < REL) {
+        q = quat((STUCK.yaw * a + SLIP.yaw * b) * RAD, 0); q.premultiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), (STUCK.tilt * a + SLIP.tilt * b) * RAD));
+        c.set(cen.x + .15 * b, 0, cen.z + STUCK.z * a + SLIP.z * b);
+        c.y = mix(cen.y, minY(q, c, vm.concat(vt), (x, z) => z < 1.7 ? rampY(z) : -9) - .12, ss(.12, .2, u));
+      } else {
+        const p = pose(REL - 1e-4, sc), f = (u - REL) / (HIT - REL), k = clamp(f), rollF = sc.roll * RAD, qe = quat(sc.yaw * RAD, rollF);
+        q = p.q.clone().slerp(qe, k ** .9); const ex = V(-.2, 0, 5.1), sink = .28 * Math.abs(Math.sin(2 * rollF)) + .12 * Math.sin(rollF); ex.y = minY(qe, ex, vm, groundY) - .18 - sink;
+        c.set(mix(p.c.x, ex.x, k), 0, mix(p.c.z, ex.z, k ** .8)); c.y = mix(p.c.y, ex.y, k * k);
+        if (f < 1) c.y = Math.max(c.y, minY(q, c, vm, groundY) - .18 - sink); else { const e = (u - HIT) / .07; c.y = ex.y + (e < 1 ? .16 * Math.sin(Math.PI * e) : 0); }
+      }
+      return { q, c, tilt: Math.acos(clamp(V(0, 1, 0).applyQuaternion(q).y, -1, 1)) / RAD };
     }
 
     // סימני המריחה ומסלול הפינה
@@ -144,6 +146,13 @@ const Rockfall = (() => {
         if (pts.length < 3) continue; const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 50, .035 + .03 * h2(i, 77), 4), sm); o.userData.end = us[us.length - 1]; o.receiveShadow = true; scene.add(o); trails.push(o); }
       const pp = []; for (let u = 0; u <= HIT; u += .01) { const p = pose(u, sc); pp.push(corner.clone().applyQuaternion(p.q).add(p.c)); } path = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 160, .045, 6), cm2); scene.add(path); }
 
+    // מי נגר שמתנקזים לפינה הצפון-מזרחית, והסדק שנפתח לאורך גב הגוש
+    const wm = new T.MeshStandardMaterial({ color: L(0x2f8fd6), roughness: .2, emissive: L(0x1a5f9a), emissiveIntensity: .5 }), water = [];
+    [[-7, -7.5], [-4.6, -9], [-2, -9.5], [1, -8.5], [-8, -4.4]].forEach((s, i) => { const e = [N0 + .1, -DN], pp = []; for (let k = 0; k <= 8; k++) { const t = k / 8, w = (1 - t) * .5 * Math.sin(k * 1.9 + i * 2); pp.push(V(mix(s[0], e[0], t) + w, TOP + .03, mix(s[1], e[1], t) + w * .6)); } pp.push(V(e[0], TOP - .5, e[1] + .02)); const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 70, .07, 5), wm); scene.add(o); water.push(o); });
+    const gapP = []; for (let i = 0; i <= 14; i++) { const x = mix(N0, S0, i / 14); gapP.push(V(x, TOP + .03, back(x) + .05 * Math.sin(i * 2.3))); } gapP.unshift(V(N0, TOP + .03, 0), V(N0 + .03, TOP + .03, -DN / 2));
+    const gap = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(gapP), 110, .05, 5), new T.MeshBasicMaterial({ color: L(0x3a2015) })); scene.add(gap);
+
+    const rim = V(-.1, TOP, back(-.1));                  // אמצע השפה האחורית של הגג, הנקודה שנמדדה בתמונות
     const yStart = cen.y;
     function set(u, sc, o = {}) {
       retrace(sc); const p = pose(u, sc); block.position.copy(p.c); block.quaternion.copy(p.q);
@@ -155,7 +164,9 @@ const Rockfall = (() => {
       trails.forEach(t => { const n = t.geometry.index.count, f = clamp(u / t.userData.end); t.geometry.setDrawRange(0, Math.floor(n * f / 24) * 24); t.visible = f > .05; });
       if (path) { path.visible = !!o.path; path.geometry.setDrawRange(0, Math.floor(path.geometry.index.count * clamp(u / HIT) / 36) * 36); } dot.visible = !!o.path;
       [main, tip].forEach(g => Object.values(g.userData.faces).forEach(f => f.material = o.faces ? f.userData.flat : f.userData.base)); man.visible = o.man !== false;
-      return { yaw: p.yaw, roll: p.roll, drop: Math.max(0, yStart - p.c.y), pos: p.c };
+      const wf = clamp(u / .08); water.forEach(w => { w.visible = u > .004 && u < .3; w.geometry.setDrawRange(0, Math.floor(w.geometry.index.count * wf / 30) * 30); });
+      const gf = clamp((u - .05) / .07); gap.visible = gf > 0 && u < .16; gap.geometry.setDrawRange(0, Math.floor(gap.geometry.index.count * gf / 30) * 30);
+      return { tilt: p.tilt, out: rim.clone().sub(cen).applyQuaternion(p.q).add(p.c).z - rim.z, drop: Math.max(0, yStart - p.c.y), pos: p.c };
     }
     const anchor = (name) => { const L = { west: V(-.6, LEDGE + 1.5, .1), north: V(N0 - .1, LEDGE + 1.5, -1.1), south: V(TIP, LEDGE + 1.5, -.5), east: V(-.6, LEDGE + 1.5, -1.7), top: V(-.6, TOP + .1, -.8), base: V(-.6, LEDGE - .1, -.8), corner: V(N0, TOP + .2, 0) }[name]; return L.clone().sub(cen).applyQuaternion(block.quaternion).add(block.position); };
     const NORM = { west: V(0, 0, 1), north: V(-1, 0, 0), south: V(1, 0, 0), east: V(-.44, 0, -.9), top: V(0, 1, 0), base: V(0, -1, 0) };
