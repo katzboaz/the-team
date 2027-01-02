@@ -80,8 +80,6 @@ const Rockfall = (() => {
     const shape = new T.Shape(); [...CLIFF_N, ...BACK.slice(1), ...CLIFF_S.slice(1), [W, B], [-W, B]].forEach((p, i) => shape[i ? 'lineTo' : 'moveTo'](p[0], -p[1]));
     const tg = new T.ShapeGeometry(shape); tg.rotateX(-Math.PI / 2); tg.translate(0, TOP, 0);
     const sand = new T.MeshStandardMaterial({ color: L(0xd89b70), roughness: 1, map: MAT.map }); const top = mesh(tg, sand); G.add(top);
-    // סדק בקצה הדרומי של הצלקת
-    const crk = []; for (let i = 0; i <= 10; i++) crk.push(V(S0 - .1 + .05 * Math.sin(i * 1.7), TOP + .02, back(S0) - .05 - i * .1)); G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crk), 40, .035, 4), new T.MeshBasicMaterial({ color: L(0x4a2c1e) })));
     // שיחים
     const bush = new T.MeshStandardMaterial({ color: L(0x6f7a4a), roughness: 1, flatShading: true });
     for (let i = 0; i < 34; i++) { const s = .2 + .5 * h2(i, 3), o = mesh(new T.IcosahedronGeometry(s, 1), bush); o.scale.y = .55; const far = i > 6; o.position.set(mix(-W, W, h2(i, 7)), far ? TOP + .08 : rampY(.55) + .1, far ? mix(-14, -6, h2(i, 11)) : .55); if (!far && Math.abs(o.position.x - .8) < 4.4) o.position.x += 9; G.add(o); }
