@@ -75,7 +75,7 @@ try {
   scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x8a5a40, .8));
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.9); sun.position.set(14, 22, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 16, bottom: -16, near: 1, far: 70 }); scene.add(sun);
-  cam = new THREE.PerspectiveCamera(40, 1, .1, 300); model = Rockfall.build(scene); dropOf = s => model.fullDrop(s);
+  cam = new THREE.PerspectiveCamera(40, 1, .1, 300); Rockfall.warm = t => R.initTexture(t); model = Rockfall.build(scene); dropOf = s => model.fullDrop(s);
 } catch (e) { console.error(e); model = null; for (const p of ['stage', 'view']) $(p).insertAdjacentHTML('beforeend', '<p class="err">ההדמיה התלת-ממדית לא נטענה בדפדפן הזה. התמונות, הנתונים וההסברים זמינים גם בלעדיה.</p>'); }
 
 /* תוויות צמודות לנקודות במודל */
@@ -155,7 +155,7 @@ $('zin').onclick = () => goal = { r: clamp(X.r * .75, 6, 34) }; $('zout').onclic
 function lab(dt) {
   const [w, h] = size(V); if (X.play) { X.u += dt / (X.u > .56 && X.u < .8 ? 8 : 11); if (X.u >= 1) { X.u = 1; X.play = false; } sync(); }
   if (goal) { const k = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1 - Math.exp(-dt * 6); let d = 0; for (const g in goal) { X[g] = mix(X[g], goal[g], k); d += Math.abs(X[g] - goal[g]); } if (d < .02) goal = null; }
-  const r = X.r * clamp(1 / cam.aspect, .9, 1.45); cam.clearViewOffset(); $('hud2').style.visibility = X.scan ? 'hidden' : ''; R.toneMappingExposure = X.scan ? .42 : 1.25;   // ליד תצלום אמיתי המודל צריך להיות כהה יותר
+  const r = X.r * clamp(1 / cam.aspect, .9, 1.45); cam.clearViewOffset(); $('hud2').style.visibility = X.scan ? 'hidden' : ''; R.toneMappingExposure = X.scan ? .9 : 1.25;   // ליד תצלום אמיתי המודל צריך להיות כהה יותר
   cam.position.set(X.tx + r * Math.sin(X.ph) * Math.sin(X.th), Math.max(.9, X.ty + r * Math.cos(X.ph)), X.tz + r * Math.sin(X.ph) * Math.cos(X.th)); cam.lookAt(X.tx, X.ty, X.tz); cam.updateMatrixWorld();
   const s = pose(X.u, X); hud($('hud2'), s); drawLabels(X.faces && !X.scan ? { west: 'פאה ימית', top: 'גג', base: 'בסיס', north: 'צפון מקורי', south: 'דרום מקורי', east: 'גב' } : null, 1, w, h, V);
 }
