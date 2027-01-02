@@ -1,9 +1,9 @@
 /* מודל תלת-ממד של המפולת. צירים: X+ = דרום, Z+ = מערב (הים), Y+ = למעלה. יחידות: מטר. */
 const Rockfall = (() => {
   const T = THREE, L = h => new THREE.Color(h).convertSRGBToLinear(), V = (x, y, z) => new T.Vector3(x, y, z);
-  const LEDGE = 8, CAP = 3, TOP = LEDGE + CAP;      // גובה בסיס הכורכר, עובי השכבה, פסגה
-  const N0 = -1.9, S0 = 1.7, DN = 2.35, DS = 0.6;    // גבולות הצלקת ועומקה בצפון ובדרום
-  const TIP = 1.0;                                   // מכאן דרומה: הקצה הדק שנשבר
+  const LEDGE = 8.25, CAP = 2.75, TOP = LEDGE + CAP;      // גובה בסיס הכורכר, עובי השכבה, פסגה
+  const N0 = -2.3, S0 = 2.5, DN = 2.4, DS = 0.6;     // גבולות הצלקת ועומקה בצפון ובדרום
+  const TIP = 1.6;                                   // מכאן דרומה: הקצה הדק שנשבר
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const mix = (a, b, t) => a + (b - a) * t;
@@ -51,10 +51,10 @@ const Rockfall = (() => {
 
   /* ---------- פני החמרה ---------- */
   const inNotch = x => ss(N0 - .25, N0 + .25, x) * ss(S0 + .25, S0 - .25, x);
-  const PROF = [[-5, LEDGE], [-1, LEDGE - .12], [.5, LEDGE - .45], [1.5, LEDGE - 1.3], [2.3, LEDGE - 2.9], [2.65, LEDGE - 4.6], [2.5, 2.1], [1.9, 1.2], [1.75, .2], [1.75, -.6]];
+  const PROF = [[-5, LEDGE], [-1, LEDGE - .1], [.1, LEDGE - .45], [1, LEDGE - 1.5], [1.9, LEDGE - 2.5], [2.8, LEDGE - 3.5], [3.6, LEDGE - 4.6], [4.2, LEDGE - 5.6], [4.8, 1.5], [5.6, .4], [6.2, -.6]];   // החתך נמדד בשחזור מהתמונות: שיפוע של כ-45 מעלות
   const profAt = t => { const k = clamp(t) * (PROF.length - 1), i = Math.min(PROF.length - 2, Math.floor(k)), f = k - i; return [mix(PROF[i][0], PROF[i + 1][0], f), mix(PROF[i][1], PROF[i + 1][1], f)]; };
-  const rampY = z => { for (let i = 0; i < 5; i++) if (z <= PROF[i + 1][0]) return mix(PROF[i][1], PROF[i + 1][1], clamp((z - PROF[i][0]) / (PROF[i + 1][0] - PROF[i][0]))); return -9; };
-  const groundY = (x, z) => .25 + .1 * Math.sin(x * .7) - .075 * Math.max(0, z - 6);
+  const rampY = z => { for (let i = 0; i < PROF.length - 1; i++) if (z <= PROF[i + 1][0]) return mix(PROF[i][1], PROF[i + 1][1], clamp((z - PROF[i][0]) / (PROF[i + 1][0] - PROF[i][0]))); return -9; };
+  const groundY = (x, z) => .25 + .1 * Math.sin(x * .7) - .075 * Math.max(0, z - 10);
 
   function build(scene) {
     MAT = new T.MeshStandardMaterial({ vertexColors: true, roughness: .96, metalness: 0, map: grainTex(), bumpScale: .035, side: T.DoubleSide });
@@ -81,23 +81,23 @@ const Rockfall = (() => {
     const crk = []; for (let i = 0; i <= 10; i++) crk.push(V(S0 - .1 + .05 * Math.sin(i * 1.7), TOP + .02, -DS - .05 - i * .1)); G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crk), 40, .035, 4), new T.MeshBasicMaterial({ color: L(0x4a2c1e) })));
     // שיחים
     const bush = new T.MeshStandardMaterial({ color: L(0x6f7a4a), roughness: 1, flatShading: true });
-    for (let i = 0; i < 34; i++) { const s = .2 + .5 * h2(i, 3), o = mesh(new T.IcosahedronGeometry(s, 1), bush); o.scale.y = .55; const far = i > 6; o.position.set(mix(-W, W, h2(i, 7)), far ? TOP + .08 : LEDGE - .2, far ? mix(-14, -6, h2(i, 11)) : .55); if (!far && Math.abs(o.position.x) < 4) o.position.x += 7; G.add(o); }
+    for (let i = 0; i < 34; i++) { const s = .2 + .5 * h2(i, 3), o = mesh(new T.IcosahedronGeometry(s, 1), bush); o.scale.y = .55; const far = i > 6; o.position.set(mix(-W, W, h2(i, 7)), far ? TOP + .08 : rampY(.55) + .1, far ? mix(-14, -6, h2(i, 11)) : .55); if (!far && Math.abs(o.position.x) < 4) o.position.x += 7; G.add(o); }
     // חוף
-    G.add(mesh(grid(150, 90, (u, v) => { const x = mix(-W, W, u), z = mix(1, 15, v), f = fbm(x * 1.2, z * 1.2), tal = .9 * ss(4.6, 1.6, z) * (.4 + inNotch(x) * .9); return { p: [x, groundY(x, z) + .16 * (f - .5) + tal, z], c: cm(cm(C.orange, C.shell, ss(2.6, 5, z + f)), C.wet, ss(9, 10.6, z)), uv: [x, z] }; }, true)));
+    G.add(mesh(grid(150, 90, (u, v) => { const x = mix(-W, W, u), z = mix(4.4, 19, v), f = fbm(x * 1.2, z * 1.2), tal = .9 * ss(8, 5.2, z) * (.4 + inNotch(x) * .9); return { p: [x, groundY(x, z) + .16 * (f - .5) + tal, z], c: cm(cm(C.orange, C.shell, ss(6.2, 8.6, z + f)), C.wet, ss(13, 14.6, z)), uv: [x, z] }; }, true)));
     // גושים ישנים
     const rock = (s, x, z, c, seed, sy = .7) => { const g = new T.IcosahedronGeometry(s, 4), p = g.attributes.position, K = [], U = []; for (let i = 0; i < p.count; i++) { const v = V().fromBufferAttribute(p, i), q = 1 + .5 * (fbm(v.x / s * 1.3 + seed, v.y / s * 1.3 + v.z / s) - .5) ; v.multiplyScalar(q); v.y *= sy; p.setXYZ(i, v.x, v.y, v.z); K.push(...cm(c, C.kurDark, .5 * fbm(v.x * 2 + seed, v.z * 2 + v.y)).map(v => v ** 2.2)); U.push(v.x, v.z + v.y); }
       g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); const o = mesh(g); o.position.set(x, groundY(x, z) + s * sy * .4, z); o.rotation.y = seed; return o; };
-    [[1.5, 6.8, 7.2], [1.2, -6.4, 7.6], [1.7, -8.8, 6.8], [1.1, 4.8, 10], [1.3, -1.6, 10.6], [1, 1.4, 11.2], [1.4, -12, 7.8], [1.5, 11.5, 7.6], [1, 8.8, 10.4], [1.2, -5, 10.8], [.9, 14, 9.6], [.7, 9, 5.2], [.8, -10.8, 10.5]].forEach((r, i) => G.add(rock(r[0], r[1], r[2], r[2] > 9 ? C.wet : C.kur, i * 2.3 + 1)));
+    [[1.5, 6.8, 11.2], [1.2, -6.4, 11.6], [1.7, -8.8, 10.8], [1.1, 4.8, 14], [1.3, -1.6, 14.6], [1, 1.4, 15.2], [1.4, -12, 11.8], [1.5, 11.5, 11.6], [1, 8.8, 14.4], [1.2, -5, 14.8], [0.9, 14, 13.6], [0.7, 9, 9.2], [0.8, -10.8, 14.5]].forEach((r, i) => G.add(rock(r[0], r[1], r[2], r[2] > 13 ? C.wet : C.kur, i * 2.3 + 1)));
     // ים
-    const sea = new T.Mesh(new T.PlaneGeometry(160, 110, 60, 40), new T.MeshStandardMaterial({ color: L(0x1f86a6), roughness: .25, metalness: .1, transparent: true, opacity: .86, flatShading: true })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.12, 65); G.add(sea);
+    const sea = new T.Mesh(new T.PlaneGeometry(160, 110, 60, 40), new T.MeshStandardMaterial({ color: L(0x1f86a6), roughness: .25, metalness: .1, transparent: true, opacity: .86, flatShading: true })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.12, 69); G.add(sea);
     const sp = sea.geometry.attributes.position, sz = sp.array.slice();
     // אדם לקנה מידה, 1.75 מ'
     const man = new T.Group(), sk = (c) => new T.MeshStandardMaterial({ color: L(c), roughness: .9 }); const bod = (g, c, y, x = 0) => { const o = mesh(g, sk(c)); o.position.set(x, y, 0); man.add(o); };
     bod(new T.SphereGeometry(.12, 12, 10), 0xc98d63, 1.62); bod(new T.CylinderGeometry(.2, .16, .62, 10), 0xf4f4f0, 1.16); bod(new T.CylinderGeometry(.08, .07, .85, 8), 0x1f2d3d, .43, -.1); bod(new T.CylinderGeometry(.08, .07, .85, 8), 0x1f2d3d, .43, .1); bod(new T.CylinderGeometry(.045, .04, .6, 6), 0xc98d63, 1.14, -.25); bod(new T.CylinderGeometry(.045, .04, .6, 6), 0xc98d63, 1.14, .25);
-    man.position.set(-4.3, groundY(-4.3, 6.2), 6.2); G.add(man);
+    man.position.set(-4.3, groundY(-4.3, 10.2), 10.2); G.add(man);
 
     /* ---------- הגוש ---------- */
-    const cen = V(-.62, LEDGE + CAP / 2, -.88);          // בקירוב מרכז המסה של החלק הראשי
+    const cen = V(-.6, LEDGE + CAP / 2, -.9);          // בקירוב מרכז המסה של החלק הראשי
     const piece = (x0, x1) => { const g = new T.Group(), faces = {};
       const A = [x0, 0], B2 = [x1, 0], Cc = [x1, back(x1)], D = [x0, back(x0)];
       const add = (k, geo) => { geo.translate(-cen.x, -cen.y, -cen.z); const base = MAT.clone(); const o = mesh(geo, base); o.userData.flat = new T.MeshStandardMaterial({ color: L(FACE[k]), roughness: .9, map: MAT.map }); o.userData.flat.side = T.DoubleSide; o.userData.base = base; faces[k] = o; g.add(o); };
@@ -121,7 +121,7 @@ const Rockfall = (() => {
     const surf = (x, z) => Math.max(rampY(z), groundY(x, z));
     const REL = .64, HIT = .8, RAD = Math.PI / 180;     // היציאה מהמדרגה, פגיעה
     // שלב ראשון: נמדד מהתמונות. שלב שני: משוער
-    const STUCK = { z: 1.15, yaw: 6, tilt: 20 }, SLIP = { z: 1.0, yaw: 24, tilt: 18 };
+    const STUCK = { z: 1.5, yaw: 6, tilt: 20 }, SLIP = { z: 1.0, yaw: 24, tilt: 18 };
     function quat(yaw, roll) { qy.setFromAxisAngle(Y, yaw); ax.set(Math.sin(yaw), 0, Math.cos(yaw)).cross(Y).normalize(); qr.setFromAxisAngle(ax, roll); return qr.clone().multiply(qy); }
     function pose(u, sc) {
       const a = ss(.12, .36, u), b = clamp((u - .56) / (REL - .56)) ** 1.5, c = V(); let q;
@@ -131,9 +131,10 @@ const Rockfall = (() => {
         c.y = mix(cen.y, minY(q, c, vm.concat(vt), (x, z) => z < 1.7 ? rampY(z) : -9) - .12, ss(.12, .2, u));
       } else {
         const p = pose(REL - 1e-4, sc), f = (u - REL) / (HIT - REL), k = clamp(f), rollF = sc.roll * RAD, qe = quat(sc.yaw * RAD, rollF);
-        q = p.q.clone().slerp(qe, k ** .9); const ex = V(-.2, 0, 5.1), sink = .28 * Math.abs(Math.sin(2 * rollF)) + .12 * Math.sin(rollF); ex.y = minY(qe, ex, vm, groundY) - .18 - sink;
-        c.set(mix(p.c.x, ex.x, k), 0, mix(p.c.z, ex.z, k ** .8)); c.y = mix(p.c.y, ex.y, k * k);
-        if (f < 1) c.y = Math.max(c.y, minY(q, c, vm, groundY) - .18 - sink); else { const e = (u - HIT) / .07; c.y = ex.y + (e < 1 ? .16 * Math.sin(Math.PI * e) : 0); }
+        q = p.q.clone().slerp(qe, k ** .9); const ex = V(-.3, 0, 9.1), sink = .28 * Math.abs(Math.sin(2 * rollF)) + .12 * Math.sin(rollF); ex.y = minY(qe, ex, vm, groundY) - .18 - sink;
+        c.set(mix(p.c.x, ex.x, k), 0, mix(p.c.z, ex.z, k)); c.y = -9;   // המדרון נושא אותו: החלקה וגלגול, בלי קטע באוויר
+       
+        if (f < 1) c.y = Math.max(c.y, minY(q, c, vm, surf) - .18 - sink * k); else { const e = (u - HIT) / .07; c.y = ex.y + (e < 1 ? .16 * Math.sin(Math.PI * e) : 0); }
       }
       return { q, c, tilt: Math.acos(clamp(V(0, 1, 0).applyQuaternion(q).y, -1, 1)) / RAD };
     }
@@ -159,9 +160,9 @@ const Rockfall = (() => {
       retrace(sc); const p = pose(u, sc); block.position.copy(p.c); block.quaternion.copy(p.q);
       // הקצה הדק: צמוד עד הפגיעה, ואז נשבר דרומה
       const br = ss(HIT - .05, HIT + .1, u); tip.quaternion.copy(p.q); tip.position.copy(p.c);
-      if (br > 0) { const qe = quat(.5, -.35), at = ctip.clone().applyQuaternion(p.q).add(p.c), to = V(2.5, 0, 4.8), q = p.q.clone().slerp(qe, br); const o2 = ctip.clone().applyQuaternion(q); const base = V(to.x - o2.x, 0, to.z - o2.z); base.y = minY(q, base, vt, groundY) - .2; tip.position.lerpVectors(p.c, base, br); tip.quaternion.copy(q); }
-      debris.forEach((d, i) => { const k = clamp((u - HIT + .02) / .16), a = d.userData; d.visible = k > 0; const x = .6 + Math.cos(a.a) * a.r * (.4 + .6 * k) * 1.15, z = 4.2 + Math.sin(a.a) * a.r * (.4 + .6 * k) * .75; d.position.set(x, groundY(x, z) + .12 + a.h * 4 * k * (1 - k), z); d.rotation.set(k * 5 + i, i, 0); });
-      dust.forEach(d => { const k = clamp((u - HIT + .01) / .2), a = d.userData; d.visible = k > 0 && k < 1; d.material.opacity = .9 * (1 - k); d.scale.setScalar(1.5 + 4.5 * k); d.position.set(Math.cos(a.a) * (1 + 4 * a.r * k), .6 + 2.4 * k * a.r, 4.8 + Math.sin(a.a) * (1 + 3 * a.r * k)); });
+      if (br > 0) { const qe = quat(.5, -.35), at = ctip.clone().applyQuaternion(p.q).add(p.c), to = V(2.7, 0, 8.8), q = p.q.clone().slerp(qe, br); const o2 = ctip.clone().applyQuaternion(q); const base = V(to.x - o2.x, 0, to.z - o2.z); base.y = minY(q, base, vt, groundY) - .2; tip.position.lerpVectors(p.c, base, br); tip.quaternion.copy(q); }
+      debris.forEach((d, i) => { const k = clamp((u - HIT + .02) / .16), a = d.userData; d.visible = k > 0; const x = .6 + Math.cos(a.a) * a.r * (.4 + .6 * k) * 1.15, z = 8.2 + Math.sin(a.a) * a.r * (.4 + .6 * k) * .75; d.position.set(x, groundY(x, z) + .12 + a.h * 4 * k * (1 - k), z); d.rotation.set(k * 5 + i, i, 0); });
+      dust.forEach(d => { const k = clamp((u - HIT + .01) / .2), a = d.userData; d.visible = k > 0 && k < 1; d.material.opacity = .9 * (1 - k); d.scale.setScalar(1.5 + 4.5 * k); d.position.set(Math.cos(a.a) * (1 + 4 * a.r * k), .6 + 2.4 * k * a.r, 8.8 + Math.sin(a.a) * (1 + 3 * a.r * k)); });
       trails.forEach(t => { const n = t.geometry.index.count, f = clamp(u / t.userData.end); t.geometry.setDrawRange(0, Math.floor(n * f / 24) * 24); t.visible = f > .05; });
       if (path) { path.visible = !!o.path; path.geometry.setDrawRange(0, Math.floor(path.geometry.index.count * run[Math.floor(clamp(u / HIT) * 100)] / run[100] / 36) * 36); } dot.visible = !!o.path; dot.material.opacity = cm2.opacity = +o.path || 0;
       [main, tip].forEach(g => Object.values(g.userData.faces).forEach(f => f.material = o.faces ? f.userData.flat : f.userData.base)); man.visible = o.man !== false;

@@ -7,7 +7,7 @@ const SC = { yaw: 90, roll: 82 };   // התנוחה הסופית, לפי התא�
 const arrow = (d, x, y, a) => `<path d="${d}"/><path d="M-26 -22L0 0L-26 22" transform="translate(${x} ${y}) rotate(${a})"/>`;
 const PH = {
   face: ['face', `<path d="M395 560L400 705L900 745L905 540" /><text x="650" y="480">השקע</text><text x="225" y="330">דופן טרייה</text>${arrow('M260 360L350 560', 350, 560, 66)}<path d="M185 1130L330 945L1000 935L1455 1220L1420 1500L560 1530L240 1640L120 1420Z"/><text x="800" y="1330">הגוש היום</text><text x="120" y="110">צפון</text><text x="1390" y="110">דרום</text>`],
-  stuckS: ['stuck-south', `<path d="M783 602L1017 683L1506 917"/><path d="M368 609L330 740L221 884L288 1051L442 1131"/>${arrow('M300 800L640 690', 640, 690, -18)}<text x="470" y="560">1.5–1.8 מ'</text><text x="1060" y="930">גב הגוש</text><text x="250" y="1260">הפינה הצפון-מזרחית</text><text x="110" y="700">כתם לח</text><text x="130" y="110">מזרח</text><text x="1390" y="110">מערב</text>`],
+  stuckS: ['stuck-south', `<path d="M783 602L1017 683L1506 917"/><path d="M368 609L330 740L221 884L288 1051L442 1131"/>${arrow('M300 800L640 690', 640, 690, -18)}<text x="470" y="560">כ-2 מ'</text><text x="1060" y="930">גב הגוש</text><text x="250" y="1260">הפינה הצפון-מזרחית</text><text x="110" y="700">כתם לח</text><text x="130" y="110">מזרח</text><text x="1390" y="110">מערב</text>`],
   stuckN: ['stuck-north', `<path d="M1035 530L880 745L710 975L600 1190"/><path d="M730 880Q770 790 860 780"/><path d="M560 1115Q550 1040 625 1035"/><text x="640" y="720">הגג</text><text x="330" y="1000">כתמים כהים</text><text x="880" y="1330">גב הגוש</text><text x="300" y="1400">קצה דרומי</text><text x="130" y="200">מערב</text><text x="1370" y="200">מזרח</text>`],
   roof: ['roof', `<path d="M960 1215Q1120 1170 1280 1215L1270 1330Q1110 1370 960 1310Z"/><path d="M1140 1010Q1210 970 1270 1020L1265 1165Q1190 1180 1140 1150Z"/><text x="1000" y="1460">כתמים כהים</text><text x="1060" y="740">שקערוריות</text><text x="130" y="110">מזרח</text><text x="1390" y="110">מערב</text>`],
   smear: ['smear', `<path d="M255 1150Q350 1120 410 1050"/><path d="M330 1060Q400 960 560 905"/><path d="M490 1145Q540 1110 568 1045"/><path d="M775 1080Q790 1045 820 1030"/><path d="M880 1130Q900 1085 925 1060"/><path d="M945 1150Q960 1110 985 1085"/><text x="560" y="1290">פסי מריחה</text><text x="1130" y="480">הגוש</text><text x="130" y="110">דרום</text><text x="1390" y="110">צפון</text>`],
@@ -15,10 +15,10 @@ const PH = {
 $('photos').innerHTML = Object.entries(PH).map(([k, [f, a]]) => `<div class="ph" id="ph-${k}"><svg role="img" aria-label="תמונה מהשטח עם סימון"><image href="img/${f}.jpg" width="1506" height="2000"/>${a}</svg></div>`).join('');
 
 /* ---------- שלבי הסיפור ---------- */
-const OB = [[-9, 16, 11], [-.3, 8.6, .2]], TODAY = [[-7, 7.5, 16.5], [0, 2.2, 4.4]];
+const OB = [[-9, 16, 11], [-.3, 8.6, .2]], TODAY = [[-7.5, 7.5, 21], [0, 2.2, 8.2]];
 const ST = {
-  face: { ph: 1, u: 0, cam: [[1, 7, 23], [0, 5.6, 0]] },
-  layers: { u: 0, cam: [[2, 7, 23], [0, 5.6, 0]], lab: { cap: 'כורכר', ham: 'חמרה', ledge: 'מעבר רך' } },
+  face: { ph: 1, u: 0, cam: [[1, 7, 26], [0, 5.4, 1]] },
+  layers: { u: 0, cam: [[2, 7, 26], [0, 5.4, 1]], lab: { cap: 'כורכר', ham: 'חמרה', ledge: 'מעבר רך' } },
   rain: { u: .118, cam: [[-7, 20, 8], [-1.2, 9.5, -2.2]], lab: { ne: 'הפינה הצפון-מזרחית', block: 'הגוש' } },
   slide: { u: .36, path: 1, hud: 1, cam: OB, lab: { gapl: 'הרווח', top: 'הגג נוטה לים' } },
   stuckS: { ph: 1, u: .4, cam: OB },
@@ -26,8 +26,8 @@ const ST = {
   hold: { u: .5, path: 1, hud: 1, cam: [[-15.5, 10.6, 3.6], [0, 8.2, .2]], lab: { ham2: 'חמרה רטובה', top: 'הגג' } },
   smear: { ph: 1, u: .56, cam: [[-15.5, 10.6, 3.6], [0, 8.2, .2]] },
   slip: { u: .635, path: 1, hud: 1, cam: [[-10.5, 12.5, 12.6], [.3, 7.8, 1.6]], lab: { corner: 'הצפון מוביל' } },
-  fall: { u: .74, path: 1, hud: 1, cam: [[-10, 6.5, 15], [0, 4.6, 2.6]] },
-  land: { u: 1, path: 1, hud: 1, cam: [[-7, 7, 19], [0, 3.8, 2.5]] },
+  fall: { u: .74, path: 1, hud: 1, cam: [[-14.5, 8, 15], [0, 4.4, 4.6]] },
+  land: { u: 1, path: 1, hud: 1, cam: [[-9, 8, 23], [0, 4, 5.4]] },
   cells: { ph: 1, u: 1, faces: 1, cam: TODAY },
   roof: { ph: 1, u: 1, faces: 1, cam: TODAY },
   today: { u: 1, faces: 1, cam: TODAY, lab: { west: 'הפאה הימית', top: 'הגג המקורי', north: 'הפאה הצפונית' } } };
@@ -123,8 +123,8 @@ function story(dt) {
 }
 
 /* ---------- המעבדה ---------- */
-const X = { u: 1, faces: false, path: true, man: true, play: false, th: -.45, ph: 1.15, r: 21, tx: 0, ty: 4.6, tz: 2 };
-const VIEWS = { 'מהים': [0, 1.35, 21, 5, 1], 'מלמעלה': [0, .12, 23, 6, 2], 'מצפון': [-1.35, 1.3, 17, 4.5, 3], 'מדרום': [1.3, 1.3, 17, 4.5, 3], 'הגוש': [.5, 1.1, 11, 2, 4.6] };
+const X = { u: 1, faces: false, path: true, man: true, play: false, th: -.45, ph: 1.15, r: 24, tx: 0, ty: 4.6, tz: 4.5 };
+const VIEWS = { 'מהים': [0, 1.35, 24, 5, 2], 'מלמעלה': [0, .12, 26, 6, 4], 'מצפון': [-1.35, 1.3, 20, 4.5, 4.5], 'מדרום': [1.3, 1.3, 20, 4.5, 4.5], 'הגוש': [.5, 1.1, 11, 2, 8.8] };
 $('cams').innerHTML = Object.keys(VIEWS).map(k => `<button data-k="${k}">${k}</button>`).join('');
 const TG = { faces: 'צבע לפי פאה מקורית', path: 'מסלול הפינה', man: 'אדם לקנה מידה' };
 $('tog').innerHTML = Object.entries(TG).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
@@ -153,13 +153,16 @@ function lab(dt) {
 
 /* ---------- משקל ---------- */
 const fmt = (n, d = 0) => n.toLocaleString('he-IL', { maximumFractionDigits: d, minimumFractionDigits: d });
-function weight() { const v = +$('vol').value, d = +$('den').value, m = v * d, drop = dropOf(SC), E = m * 9.81 * drop / 1000, sp = Math.sqrt(2 * 9.81 * drop) * 3.6;
-  $('volO').textContent = v + T(' מ"ק'); $('denO').textContent = d.toFixed(2) + T(' טון/מ"ק'); document.querySelectorAll('[data-v=drop]').forEach(e => e.textContent = Math.round(drop));
+function weight() { const v = +$('vol').value, n = $('por').value / 100, w = $('wet').value / 100, k = $('ham').value / 100, K = v * (1 - k), P = [K * (1 - n) * 2.66, v * k * .62 * 2.65, (K * n + v * k * .38) * w], m = P[0] + P[1] + P[2],   /* גרגרים: קוורץ 2.65 וגיר 2.71 טון/מ"ק; חמרה: 38% חללים */
+   drop = dropOf(SC), E = m * 9.81 * drop / 1000, sp = Math.sqrt(2 * 9.81 * drop) * 3.6;
+  $('volO').textContent = v + T(' מ"ק'); $('porO').textContent = $('por').value + '%'; $('wetO').textContent = $('wet').value + '%'; $('hamO').textContent = $('ham').value + '%';
+  { const N = ['גרגרי הכורכר', 'חמרה', 'מים'], C = ['#a8662f', '#7c1f0b', '#2a78d6']; $('mix').innerHTML = `<div class="b">${P.map((p, i) => p ? `<i style="flex:${p};background:${C[i]}"></i>` : '').join('')}</div><ul>${P.map((p, i) => `<li style="--c:${C[i]}">${T(N[i])}: ${fmt(p, 1)} ${T('טון')}</li>`).join('')}<li style="--c:transparent">${T('צפיפות ממוצעת')}: ${(m / v).toFixed(2)}${T(' טון/מ"ק')}</li></ul>`; }
+  document.querySelectorAll('[data-v=drop]').forEach(e => e.textContent = Math.round(drop));
   $('big').innerHTML = [[fmt(m), T('טון משקל הגוש')], [fmt(m / 1.5), T('מכוניות משפחתיות של 1.5 טון')], [fmt(sp), EN ? `km/h at most, after a drop of ${fmt(drop, 1)} m` : `קמ"ש לכל היותר, אחרי ירידה של ${fmt(drop, 1)} מ'`], [fmt(E, 1), EN ? `megajoules, like ${fmt(E / .1157)} such cars driving at 45 km/h` : `מגה-ג'אול, כמו ${fmt(E / .1157)} מכוניות כאלה שנוסעות 45 קמ"ש`]].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join(''); }
-$('vol').oninput = $('den').oninput = weight; weight(); sync();
+for (const i of ['vol', 'por', 'wet', 'ham']) $(i).oninput = weight; weight(); sync();
 
 /* ---------- שפה ---------- */
-const DYN = '#big,#volO,#denO,#phase,#play,#read,#read2,#hud,#hud2,.lab,.lang,script,style', HEB = /[\u0590-\u05ff]/, NODES = [], ATTR = [];
+const DYN = '#big,#volO,#porO,#wetO,#hamO,#mix,#phase,#play,#read,#read2,#hud,#hud2,.lab,.lang,script,style', HEB = /[\u0590-\u05ff]/, NODES = [], ATTR = [];
 { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, k = n.data.trim(); if (HEB.test(k) && !n.parentElement.closest(DYN)) NODES.push([n, n.data, k]); }
   document.querySelectorAll('[alt],[aria-label]').forEach(e => { for (const a of ['alt', 'aria-label']) { const v = e.getAttribute(a); if (v && HEB.test(v)) ATTR.push([e, a, v]); } }); }
 const TITLE = document.title;
