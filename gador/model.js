@@ -2,8 +2,9 @@
 const Rockfall = (() => {
   const T = THREE, L = h => new THREE.Color(h).convertSRGBToLinear(), V = (x, y, z) => new T.Vector3(x, y, z);
   const LEDGE = 8.25, CAP = 2.75, TOP = LEDGE + CAP;      // גובה בסיס הכורכר, עובי השכבה, פסגה
-  const N0 = -2.3, S0 = 2.5, DN = 2.4, DS = 0.6;     // גבולות הצלקת ועומקה בצפון ובדרום
-  const TIP = 1.6;                                   // מכאן דרומה: הקצה הדק שנשבר
+  const N0 = -2.6, S0 = 4.3;    // גבולות השקע. כל קווי התוכנית נמדדו בשחזור מהתמונות
+  const BACK = [[-2.6, -.6], [-1.3, -3], [0, -2.7], [1, -2.45], [2, -2.25], [3, -1.85], [4.3, -1.35]], NE = BACK[1];
+  const TIP = 1, TIP2 = 2.6;                         // מכאן דרומה: הקצה הדק, שנשבר לשניים. הגוש הראשי נשאר באורך של כ-3.6 מ'
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const mix = (a, b, t) => a + (b - a) * t;
@@ -37,7 +38,7 @@ const Rockfall = (() => {
 
   /* קיר אנכי לאורך קו בתוכנית. kind: comb (חלת דבש), fresh (שבר טרי), root (סדק ישן עם שורשים) */
   function wall(a, b, kind, y0 = LEDGE, y1 = TOP, flip = false) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, n = Math.max(3, Math.ceil(L / .11)), m = 26, s = flip ? -1 : 1;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, n = Math.max(3, Math.ceil(L / .11)), m = 26, s = flip ? -1 : 1;
     return grid(n, m, (u, v) => {
       const x = mix(a[0], b[0], u), z = mix(a[1], b[1], u), y = mix(y0, y1, v), q = Math.abs(nz) > .5 ? x : z + 40;
       const edge = ss(0, .06, u) * ss(0, .06, 1 - u) * ss(0, .07, v) * ss(0, .07, 1 - v); let d, c;
@@ -47,14 +48,17 @@ const Rockfall = (() => {
       return { p: [x + nx * d * edge * s, y, z + nz * d * edge * s], c, uv: [q, y] };
     }, flip);
   }
-  const back = x => -mix(DN, DS, (x - N0) / (S0 - N0));
+  const back = x => { for (let i = 1; i < BACK.length; i++) if (x <= BACK[i][0]) { const [p, q] = [BACK[i - 1], BACK[i]]; return mix(p[1], q[1], (x - p[0]) / (q[0] - p[0])); } return BACK[BACK.length - 1][1]; };
+  const front = x => mix(BACK[0][1], BACK[BACK.length - 1][1], (x - N0) / (S0 - N0));   // קו שפת המצוק לפני הניתוק
+  const CLIFF_N = [[-17, 0], [-3.6, .05], [N0, front(N0)]], CLIFF_S = [[S0, front(S0)], [6.5, -1.2], [10, -.5], [17, -.5]];
+  const chain = (pts, kind, y0, y1, flip) => { const g = new THREE.Group(); for (let i = 1; i < pts.length; i++) g.add(mesh(wall(pts[i - 1], pts[i], kind, y0, y1, flip))); return g; };
 
   /* ---------- פני החמרה ---------- */
   const inNotch = x => ss(N0 - .25, N0 + .25, x) * ss(S0 + .25, S0 - .25, x);
-  const PROF = [[-5, LEDGE], [-1, LEDGE - .1], [.1, LEDGE - .45], [1, LEDGE - 1.5], [1.9, LEDGE - 2.5], [2.8, LEDGE - 3.5], [3.6, LEDGE - 4.6], [4.2, LEDGE - 5.6], [4.8, 1.5], [5.6, .4], [6.2, -.6]];   // החתך נמדד בשחזור מהתמונות: שיפוע של כ-45 מעלות
+  const PROF = [[-5, LEDGE], [-1, LEDGE - .1], [.1, LEDGE - .45], [1, LEDGE - 1.5], [1.9, LEDGE - 2.5], [2.8, LEDGE - 3.5], [3.6, LEDGE - 4.6], [4.2, LEDGE - 5.6], [4.8, 1.5], [5.6, .2], [6.4, -1.4]];   // החתך נמדד בשחזור מהתמונות: שיפוע של כ-45 מעלות
   const profAt = t => { const k = clamp(t) * (PROF.length - 1), i = Math.min(PROF.length - 2, Math.floor(k)), f = k - i; return [mix(PROF[i][0], PROF[i + 1][0], f), mix(PROF[i][1], PROF[i + 1][1], f)]; };
   const rampY = z => { for (let i = 0; i < PROF.length - 1; i++) if (z <= PROF[i + 1][0]) return mix(PROF[i][1], PROF[i + 1][1], clamp((z - PROF[i][0]) / (PROF[i + 1][0] - PROF[i][0]))); return -9; };
-  const groundY = (x, z) => .25 + .1 * Math.sin(x * .7) - .075 * Math.max(0, z - 10);
+  const groundY = (x, z) => -.5 + .1 * Math.sin(x * .7) - .075 * Math.max(0, z - 10);
 
   function build(scene) {
     MAT = new T.MeshStandardMaterial({ vertexColors: true, roughness: .96, metalness: 0, map: grainTex(), bumpScale: .035, side: T.DoubleSide });
@@ -72,16 +76,15 @@ const Rockfall = (() => {
       return { p: [x, y, z], c, uv: [x, v * 14] };
     }, true)));
     // כורכר: קירות + גג
-    const nEnd = [-W, 0], segs = [[nEnd, [N0, 0], 'comb'], [[N0, 0], [N0, -DN], 'fresh'], [[N0, -DN], [S0, -DS], 'root'], [[S0, -DS], [S0, 0], 'fresh'], [[S0, 0], [W, 0], 'comb']];
-    segs.forEach(s => G.add(mesh(wall(s[0], s[1], s[2], LEDGE - .6))));
-    const shape = new T.Shape(); [[-W, 0], [N0, 0], [N0, -DN], [S0, -DS], [S0, 0], [W, 0], [W, B], [-W, B]].forEach((p, i) => shape[i ? 'lineTo' : 'moveTo'](p[0], -p[1]));
+    [[CLIFF_N, 'comb'], [BACK.slice(0, 2), 'fresh'], [BACK.slice(1), 'root'], [CLIFF_S, 'comb']].forEach(s => G.add(chain(s[0], s[1], LEDGE - .6)));
+    const shape = new T.Shape(); [...CLIFF_N, ...BACK.slice(1), ...CLIFF_S.slice(1), [W, B], [-W, B]].forEach((p, i) => shape[i ? 'lineTo' : 'moveTo'](p[0], -p[1]));
     const tg = new T.ShapeGeometry(shape); tg.rotateX(-Math.PI / 2); tg.translate(0, TOP, 0);
     const sand = new T.MeshStandardMaterial({ color: L(0xd89b70), roughness: 1, map: MAT.map }); const top = mesh(tg, sand); G.add(top);
     // סדק בקצה הדרומי של הצלקת
-    const crk = []; for (let i = 0; i <= 10; i++) crk.push(V(S0 - .1 + .05 * Math.sin(i * 1.7), TOP + .02, -DS - .05 - i * .1)); G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crk), 40, .035, 4), new T.MeshBasicMaterial({ color: L(0x4a2c1e) })));
+    const crk = []; for (let i = 0; i <= 10; i++) crk.push(V(S0 - .1 + .05 * Math.sin(i * 1.7), TOP + .02, back(S0) - .05 - i * .1)); G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crk), 40, .035, 4), new T.MeshBasicMaterial({ color: L(0x4a2c1e) })));
     // שיחים
     const bush = new T.MeshStandardMaterial({ color: L(0x6f7a4a), roughness: 1, flatShading: true });
-    for (let i = 0; i < 34; i++) { const s = .2 + .5 * h2(i, 3), o = mesh(new T.IcosahedronGeometry(s, 1), bush); o.scale.y = .55; const far = i > 6; o.position.set(mix(-W, W, h2(i, 7)), far ? TOP + .08 : rampY(.55) + .1, far ? mix(-14, -6, h2(i, 11)) : .55); if (!far && Math.abs(o.position.x) < 4) o.position.x += 7; G.add(o); }
+    for (let i = 0; i < 34; i++) { const s = .2 + .5 * h2(i, 3), o = mesh(new T.IcosahedronGeometry(s, 1), bush); o.scale.y = .55; const far = i > 6; o.position.set(mix(-W, W, h2(i, 7)), far ? TOP + .08 : rampY(.55) + .1, far ? mix(-14, -6, h2(i, 11)) : .55); if (!far && Math.abs(o.position.x - .8) < 4.4) o.position.x += 9; G.add(o); }
     // חוף
     G.add(mesh(grid(150, 90, (u, v) => { const x = mix(-W, W, u), z = mix(4.4, 19, v), f = fbm(x * 1.2, z * 1.2), tal = .9 * ss(8, 5.2, z) * (.4 + inNotch(x) * .9); return { p: [x, groundY(x, z) + .16 * (f - .5) + tal, z], c: cm(cm(C.orange, C.shell, ss(6.2, 8.6, z + f)), C.wet, ss(13, 14.6, z)), uv: [x, z] }; }, true)));
     // גושים ישנים
@@ -89,7 +92,7 @@ const Rockfall = (() => {
       g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); const o = mesh(g); o.position.set(x, groundY(x, z) + s * sy * .4, z); o.rotation.y = seed; return o; };
     [[1.5, 6.8, 11.2], [1.2, -6.4, 11.6], [1.7, -8.8, 10.8], [1.1, 4.8, 14], [1.3, -1.6, 14.6], [1, 1.4, 15.2], [1.4, -12, 11.8], [1.5, 11.5, 11.6], [1, 8.8, 14.4], [1.2, -5, 14.8], [0.9, 14, 13.6], [0.7, 9, 9.2], [0.8, -10.8, 14.5]].forEach((r, i) => G.add(rock(r[0], r[1], r[2], r[2] > 13 ? C.wet : C.kur, i * 2.3 + 1)));
     // ים
-    const sea = new T.Mesh(new T.PlaneGeometry(160, 110, 60, 40), new T.MeshStandardMaterial({ color: L(0x1f86a6), roughness: .25, metalness: .1, transparent: true, opacity: .86, flatShading: true })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.12, 69); G.add(sea);
+    const sea = new T.Mesh(new T.PlaneGeometry(160, 110, 60, 40), new T.MeshStandardMaterial({ color: L(0x1f86a6), roughness: .25, metalness: .1, transparent: true, opacity: .86, flatShading: true })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.87, 69); G.add(sea);
     const sp = sea.geometry.attributes.position, sz = sp.array.slice();
     // אדם לקנה מידה, 1.75 מ'
     const man = new T.Group(), sk = (c) => new T.MeshStandardMaterial({ color: L(c), roughness: .9 }); const bod = (g, c, y, x = 0) => { const o = mesh(g, sk(c)); o.position.set(x, y, 0); man.add(o); };
@@ -97,19 +100,19 @@ const Rockfall = (() => {
     man.position.set(-4.3, groundY(-4.3, 10.2), 10.2); G.add(man);
 
     /* ---------- הגוש ---------- */
-    const cen = V(-.6, LEDGE + CAP / 2, -.9);          // בקירוב מרכז המסה של החלק הראשי
+    const cen = V(-.7, LEDGE + CAP / 2, -1.85);          // בקירוב מרכז המסה של החלק הראשי
     const piece = (x0, x1) => { const g = new T.Group(), faces = {};
-      const A = [x0, 0], B2 = [x1, 0], Cc = [x1, back(x1)], D = [x0, back(x0)];
-      const add = (k, geo) => { geo.translate(-cen.x, -cen.y, -cen.z); const base = MAT.clone(); const o = mesh(geo, base); o.userData.flat = new T.MeshStandardMaterial({ color: L(FACE[k]), roughness: .9, map: MAT.map }); o.userData.flat.side = T.DoubleSide; o.userData.base = base; faces[k] = o; g.add(o); };
-      add('west', wall(A, B2, 'comb')); add('north', wall(A, D, 'fresh', LEDGE, TOP, true)); add('east', wall(D, Cc, 'root', LEDGE, TOP, true)); add('south', wall(Cc, B2, 'fresh', LEDGE, TOP, true));
-      const lid = (y, c) => grid(24, 16, (u, v) => { const x = mix(x0, x1, u), z = back(x) * v, e = ss(0, .08, u) * ss(0, .08, 1 - u) * ss(0, .08, v) * ss(0, .08, 1 - v); return { p: [x, y + e * .12 * (fbm(x * 2, z * 2) - .3) * (y > 9 ? 1 : -1), z], c: cm(c, C.kurDark, .35 * fbm(x * 2, z * 3)), uv: [x, z] }; });
+      const edge = BACK.filter(p => p[0] > x0 && p[0] < x1), nw = x0 === N0, pts = [[x0, back(x0)], ...edge, [x1, back(x1)]];
+      const add = (k, geos) => { for (const geo of [].concat(geos)) { geo.translate(-cen.x, -cen.y, -cen.z); const o = mesh(geo, MAT.clone()); o.userData.base = o.material; o.userData.flat = new T.MeshStandardMaterial({ color: L(FACE[k]), roughness: .9, map: MAT.map, side: T.DoubleSide }); (faces[k] = faces[k] || []).push(o); g.add(o); } };
+      const run = (p, kind) => p.slice(1).map((q, i) => wall(p[i], q, kind, LEDGE, TOP, true));
+      add('west', wall([x0, front(x0)], [x1, front(x1)], 'comb')); add('north', nw ? wall(pts[0], pts[1], 'fresh', LEDGE, TOP, true) : wall([x0, front(x0)], pts[0], 'fresh', LEDGE, TOP, true)); add('east', run(nw ? pts.slice(1) : pts, 'root')); add('south', wall(pts[pts.length - 1], [x1, front(x1)], 'fresh', LEDGE, TOP, true));
+      const lid = (y, c) => grid(40, 16, (u, v) => { const x = mix(x0, x1, u), z = mix(front(x), back(x), v), e = ss(0, .08, u) * ss(0, .08, 1 - u) * ss(0, .08, v) * ss(0, .08, 1 - v); return { p: [x, y + e * .12 * (fbm(x * 2, z * 2) - .3) * (y > 9 ? 1 : -1), z], c: cm(c, C.kurDark, .35 * fbm(x * 2, z * 3)), uv: [x, z] }; });
       add('top', lid(TOP, C.sand)); add('base', lid(LEDGE, C.orange)); g.userData.faces = faces; return g; };
-    const block = new T.Group(), main = piece(N0, TIP), tip = piece(TIP, S0); scene.add(block, tip); block.add(main);
-    const verts = (x0, x1) => { const r = []; for (const x of [x0, (x0 + x1) / 2, x1]) for (const y of [LEDGE, TOP]) for (const z of [0, back(x) / 2, back(x)]) r.push(V(x, y, z).sub(cen)); return r; };
-    const vm = verts(N0, TIP), vt = verts(TIP, S0);
-    const ctip = V((TIP + S0) / 2, LEDGE + CAP / 2, back((TIP + S0) / 2) / 2).sub(cen);
+    const block = new T.Group(), main = piece(N0, TIP), tips = [[TIP, TIP2, V(2.7, 0, 9.3), .5, -.35], [TIP2, S0, V(5.3, 0, 8.9), -.7, .5]].map(([a, b, to, yaw, roll]) => ({ g: piece(a, b), vs: null, a, b, to, yaw, roll })); scene.add(block, ...tips.map(t => t.g)); block.add(main);
+    const verts = (x0, x1) => { const r = []; for (const x of [x0, ...BACK.map(p => p[0]).filter(x => x > x0 && x < x1), x1]) for (const y of [LEDGE, TOP]) for (const z of [front(x), (front(x) + back(x)) / 2, back(x)]) r.push(V(x, y, z).sub(cen)); return r; };
+    const vm = verts(N0, TIP), vt = verts(TIP, S0); tips.forEach(t => { t.vs = verts(t.a, t.b); const x = mix(t.a, t.b, .4); t.c = V(x, LEDGE + CAP / 2, (front(x) + back(x)) / 2).sub(cen); });
     // סימון הפינה העליונה הצפון-מערבית המקורית
-    const corner = V(N0, TOP, 0).sub(cen), dot = new T.Mesh(new T.SphereGeometry(.2, 20, 14), new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false, depthTest: false, transparent: true })); dot.position.copy(corner); dot.renderOrder = 9; block.add(dot);
+    const corner = V(N0, TOP, front(N0)).sub(cen), dot = new T.Mesh(new T.SphereGeometry(.2, 20, 14), new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false, depthTest: false, transparent: true })); dot.position.copy(corner); dot.renderOrder = 9; block.add(dot);
     // שברים ואבק
     const debris = []; for (let i = 0; i < 46; i++) { const o = rock(.1 + .32 * h2(i, 5) ** 2, 0, 0, h2(i, 8) > .6 ? C.hamra : C.fresh, i); o.userData = { a: h2(i, 1) * 6.28, r: 1.9 + 2.3 * h2(i, 2), h: .8 + 2 * h2(i, 4) }; scene.add(o); debris.push(o); }
     const dustT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(226,180,140,.55)'); r.addColorStop(1, 'rgba(226,180,140,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
@@ -124,57 +127,67 @@ const Rockfall = (() => {
     const STUCK = { z: 1.5, yaw: 6, tilt: 20 }, SLIP = { z: 1.0, yaw: 24, tilt: 18 };
     function quat(yaw, roll) { qy.setFromAxisAngle(Y, yaw); ax.set(Math.sin(yaw), 0, Math.cos(yaw)).cross(Y).normalize(); qr.setFromAxisAngle(ax, roll); return qr.clone().multiply(qy); }
     function pose(u, sc) {
-      const a = ss(.12, .36, u), b = clamp((u - .56) / (REL - .56)) ** 1.5, c = V(); let q;
+      const a = ss(.12, .36, u), b = clamp((u - .56) / (REL - .56)) ** 1.5, c = V(); let q, th = STUCK.tilt * a + SLIP.tilt * b;
       if (u < REL) {
         q = quat((STUCK.yaw * a + SLIP.yaw * b) * RAD, 0); q.premultiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), (STUCK.tilt * a + SLIP.tilt * b) * RAD));
         c.set(cen.x + .15 * b, 0, cen.z + STUCK.z * a + SLIP.z * b);
         c.y = mix(cen.y, minY(q, c, vm.concat(vt), (x, z) => z < 1.7 ? rampY(z) : -9) - .12, ss(.12, .2, u));
       } else {
-        const p = pose(REL - 1e-4, sc), f = (u - REL) / (HIT - REL), k = clamp(f), rollF = sc.roll * RAD, qe = quat(sc.yaw * RAD, rollF);
-        q = p.q.clone().slerp(qe, k ** .9); const ex = V(-.3, 0, 9.1), sink = .28 * Math.abs(Math.sin(2 * rollF)) + .12 * Math.sin(rollF); ex.y = minY(qe, ex, vm, groundY) - .18 - sink;
-        c.set(mix(p.c.x, ex.x, k), 0, mix(p.c.z, ex.z, k)); c.y = -9;   // המדרון נושא אותו: החלקה וגלגול, בלי קטע באוויר
-       
-        if (f < 1) c.y = Math.max(c.y, minY(q, c, vm, surf) - .18 - sink * k); else { const e = (u - HIT) / .07; c.y = ex.y + (e < 1 ? .16 * Math.sin(Math.PI * e) : 0); }
+        /* התנוחה הסופית: roll = הגלגול קדימה סביב ציר האורך, yaw = הסטייה מקו המצוק. שניהם נמדדו מהפאות שפונות היום לים */
+        const p = pose(REL - 1e-4, sc), f = (u - REL) / (HIT - REL), k = clamp(f), r0 = STUCK.tilt + SLIP.tilt, y0 = STUCK.yaw + SLIP.yaw;
+        th = mix(r0, sc.roll, k ** .95); const turn = (y, r) => quat(y * RAD, 0).multiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), r * RAD)), qe = turn(sc.yaw, sc.roll);
+        q = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), r0 * RAD).multiply(quat(y0 * RAD, 0)).slerp(turn(sc.yaw, r0), ss(0, .5, k)); q = turn(sc.yaw, th).multiply(turn(sc.yaw, r0).invert()).multiply(q);
+        const ex = V(-.55, 0, 8.7), sink = .42; ex.y = minY(qe, ex, vm, groundY) - sink;
+        c.set(mix(p.c.x, ex.x, k), 0, mix(p.c.z, ex.z, k)); c.y = f < 1 ? minY(q, c, vm, surf) - mix(.12, sink, k) : ex.y + ((u - HIT) / .07 < 1 ? .12 * Math.sin(Math.PI * (u - HIT) / .07) : 0);
       }
-      return { q, c, tilt: Math.acos(clamp(V(0, 1, 0).applyQuaternion(q).y, -1, 1)) / RAD };
+      return { q, c, tilt: th };
     }
 
     // סימני המריחה ומסלול הפינה
     const sm = new T.MeshStandardMaterial({ color: L(0x8f4526), roughness: 1 }), cm2 = new T.MeshBasicMaterial({ color: L(0xffffff), toneMapped: false, transparent: true });
     let trails = [], run = [0], path = null, key = '';
     function retrace(sc) { const k = sc.yaw + '/' + sc.roll; if (k === key) return; key = k; trails.concat(path || []).forEach(o => { scene.remove(o); o.geometry.dispose(); }); trails = [];
-      for (let i = 0; i < 13; i++) { const x = mix(N0 + .12, S0 - .35, i / 12), pts = [], us = []; for (const fz of [.12]) { const l = V(x, LEDGE, back(x) * fz).sub(cen); for (let u = 0; u <= REL; u += .02) { const p = pose(u, sc), w = l.clone().applyQuaternion(p.q).add(p.c); if (w.z > 1.35 || w.x < N0 - .1) break; if (!pts.length || w.distanceTo(pts[pts.length - 1]) > .1) { pts.push(V(w.x, rampY(w.z) + .05, w.z)); us.push(u); } } }
+      for (let i = 0; i < 13; i++) { const x = mix(N0 + .5, S0 - .6, i / 12), pts = [], us = []; for (const fz of [.12]) { const l = V(x, LEDGE, mix(front(x), back(x), fz)).sub(cen); for (let u = 0; u <= REL; u += .02) { const p = pose(u, sc), w = l.clone().applyQuaternion(p.q).add(p.c); if (w.z > 1.35 || w.x < N0 - .1) break; if (!pts.length || w.distanceTo(pts[pts.length - 1]) > .1) { pts.push(V(w.x, rampY(w.z) + .05, w.z)); us.push(u); } } }
         if (pts.length < 3) continue; const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 50, .035 + .03 * h2(i, 77), 4), sm); o.userData.end = us[us.length - 1]; o.receiveShadow = true; scene.add(o); trails.push(o); }
       // רק נקודות שזזו: נקודות זהות מפילות את העקומה ל-NaN. run שומר את אורך המסלול עד כל u
       const pp = []; let len = 0, was = null; run = []; for (let i = 0; i <= 100; i++) { const p = pose(HIT * i / 100, sc), w = corner.clone().applyQuaternion(p.q).add(p.c); len += was ? w.distanceTo(was) : 0; was = w; run.push(len); if (!pp.length || w.distanceTo(pp[pp.length - 1]) > .03) pp.push(w); } path = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 160, .045, 6), cm2); scene.add(path); }
 
     // מי נגר שמתנקזים לפינה הצפון-מזרחית, והסדק שנפתח לאורך גב הגוש
     const wm = new T.MeshStandardMaterial({ color: L(0x2f8fd6), roughness: .2, emissive: L(0x1a5f9a), emissiveIntensity: .5 }), water = [];
-    [[-7, -7.5], [-4.6, -9], [-2, -9.5], [1, -8.5], [-8, -4.4]].forEach((s, i) => { const e = [N0 + .1, -DN], pp = []; for (let k = 0; k <= 8; k++) { const t = k / 8, w = (1 - t) * .5 * Math.sin(k * 1.9 + i * 2); pp.push(V(mix(s[0], e[0], t) + w, TOP + .03, mix(s[1], e[1], t) + w * .6)); } pp.push(V(e[0], TOP - .5, e[1] + .02)); const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 70, .07, 5), wm); scene.add(o); water.push(o); });
-    const gapP = []; for (let i = 0; i <= 14; i++) { const x = mix(N0, S0, i / 14); gapP.push(V(x, TOP + .03, back(x) + .05 * Math.sin(i * 2.3))); } gapP.unshift(V(N0, TOP + .03, 0), V(N0 + .03, TOP + .03, -DN / 2));
+    [[-7, -7.5], [-4.6, -9], [-2, -9.5], [1, -8.5], [-8, -4.4]].forEach((s, i) => { const e = NE, pp = []; for (let k = 0; k <= 8; k++) { const t = k / 8, w = (1 - t) * .5 * Math.sin(k * 1.9 + i * 2); pp.push(V(mix(s[0], e[0], t) + w, TOP + .03, mix(s[1], e[1], t) + w * .6)); } pp.push(V(e[0], TOP - .5, e[1] + .02)); const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pp), 70, .07, 5), wm); scene.add(o); water.push(o); });
+    const gapP = []; for (let i = 0; i <= 14; i++) { const x = mix(NE[0], S0, i / 14); gapP.push(V(x, TOP + .03, back(x) + .05 * Math.sin(i * 2.3))); } gapP.unshift(V(N0, TOP + .03, front(N0)), V((N0 + NE[0]) / 2, TOP + .03, (front(N0) + NE[1]) / 2));
     const gap = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(gapP), 110, .05, 5), new T.MeshBasicMaterial({ color: L(0x3a2015) })); scene.add(gap);
 
-    const rim = V(-.1, TOP, back(-.1));                  // אמצע השפה האחורית של הגג, הנקודה שנמדדה בתמונות
+    const rim = V(.3, TOP, back(.3));                  // אמצע השפה האחורית של הגג, הנקודה שנמדדה בתמונות
     const yStart = cen.y;
     function set(u, sc, o = {}) {
       retrace(sc); const p = pose(u, sc); block.position.copy(p.c); block.quaternion.copy(p.q);
       // הקצה הדק: צמוד עד הפגיעה, ואז נשבר דרומה
-      const br = ss(HIT - .05, HIT + .1, u); tip.quaternion.copy(p.q); tip.position.copy(p.c);
-      if (br > 0) { const qe = quat(.5, -.35), at = ctip.clone().applyQuaternion(p.q).add(p.c), to = V(2.7, 0, 8.8), q = p.q.clone().slerp(qe, br); const o2 = ctip.clone().applyQuaternion(q); const base = V(to.x - o2.x, 0, to.z - o2.z); base.y = minY(q, base, vt, groundY) - .2; tip.position.lerpVectors(p.c, base, br); tip.quaternion.copy(q); }
+      const br = ss(HIT - .05, HIT + .1, u); tips.forEach(t => { const g = t.g; g.quaternion.copy(p.q); g.position.copy(p.c); if (!br) return;
+        const q = p.q.clone().slerp(quat(t.yaw, t.roll), br), o2 = t.c.clone().applyQuaternion(q), base = V(t.to.x - o2.x, 0, t.to.z - o2.z); base.y = minY(q, base, t.vs, groundY) - .2; g.position.lerpVectors(p.c, base, br); g.quaternion.copy(q); });
       debris.forEach((d, i) => { const k = clamp((u - HIT + .02) / .16), a = d.userData; d.visible = k > 0; const x = .6 + Math.cos(a.a) * a.r * (.4 + .6 * k) * 1.15, z = 8.2 + Math.sin(a.a) * a.r * (.4 + .6 * k) * .75; d.position.set(x, groundY(x, z) + .12 + a.h * 4 * k * (1 - k), z); d.rotation.set(k * 5 + i, i, 0); });
       dust.forEach(d => { const k = clamp((u - HIT + .01) / .2), a = d.userData; d.visible = k > 0 && k < 1; d.material.opacity = .9 * (1 - k); d.scale.setScalar(1.5 + 4.5 * k); d.position.set(Math.cos(a.a) * (1 + 4 * a.r * k), .6 + 2.4 * k * a.r, 8.8 + Math.sin(a.a) * (1 + 3 * a.r * k)); });
       trails.forEach(t => { const n = t.geometry.index.count, f = clamp(u / t.userData.end); t.geometry.setDrawRange(0, Math.floor(n * f / 24) * 24); t.visible = f > .05; });
       if (path) { path.visible = !!o.path; path.geometry.setDrawRange(0, Math.floor(path.geometry.index.count * run[Math.floor(clamp(u / HIT) * 100)] / run[100] / 36) * 36); } dot.visible = !!o.path; dot.material.opacity = cm2.opacity = +o.path || 0;
-      [main, tip].forEach(g => Object.values(g.userData.faces).forEach(f => f.material = o.faces ? f.userData.flat : f.userData.base)); man.visible = o.man !== false;
+      [main, ...tips.map(t => t.g)].forEach(g => Object.values(g.userData.faces).flat().forEach(f => f.material = o.faces ? f.userData.flat : f.userData.base)); man.visible = o.man !== false;
+      const real = !!(o.scan && scan && scan.children.length); if (scan) scan.visible = real; G.visible = block.visible = !real; tips.forEach(t => t.g.visible = !real); if (real) { [...debris, ...dust, ...trails].forEach(d => d.visible = false); if (path) path.visible = false; dot.visible = false; }
       const wf = clamp(u / .08), wd = clamp((u - .14) / .14); water.forEach(w => { const n = w.geometry.index.count, s = Math.floor(n * wd / 30) * 30; w.visible = u > .004 && wd < 1; w.geometry.setDrawRange(s, Math.floor(n * wf / 30) * 30 - s); });
       const gf = clamp((u - .05) / .07); gap.visible = gf > 0 && u < .16; gap.geometry.setDrawRange(0, Math.floor(gap.geometry.index.count * gf / 30) * 30);
       return { tilt: p.tilt, out: rim.clone().sub(cen).applyQuaternion(p.q).add(p.c).z - rim.z, drop: Math.max(0, yStart - p.c.y), pos: p.c };
     }
-    const anchor = (name) => { const L = { west: V(-.6, LEDGE + 1.5, .1), north: V(N0 - .1, LEDGE + 1.5, -1.1), south: V(TIP, LEDGE + 1.5, -.5), east: V(-.6, LEDGE + 1.5, -1.7), top: V(-.6, TOP + .1, -.8), base: V(-.6, LEDGE - .1, -.8), corner: V(N0, TOP + .2, 0) }[name]; return L.clone().sub(cen).applyQuaternion(block.quaternion).add(block.position); };
-    const NORM = { west: V(0, 0, 1), north: V(-1, 0, 0), south: V(1, 0, 0), east: V(-.44, 0, -.9), top: V(0, 1, 0), base: V(0, -1, 0) };
+    /* המשטח שנמדד: רשת עומקים מצמד תמונות, עם צבעי התמונה */
+    let scan = null;
+    function loadScan(ready, fail) { const S = window.GADOR_SCAN; if (scan) scene.remove(scan); const raw = atob(S.z), n = S.w * S.h, D = new Float32Array(n), P = new Float32Array(n * 3), U = new Float32Array(n * 2), I = [], m = S.M;
+      for (let i = 0; i < n; i++) { const d = D[i] = (raw.charCodeAt(2 * i) | raw.charCodeAt(2 * i + 1) << 8) / 1000, gx = i % S.w * S.st, gy = Math.floor(i / S.w) * S.st, x = (S.x0 + gx - S.cx) / S.f * d, y = (S.y0 + gy - S.cy) / S.f * d;
+        for (let k = 0; k < 3; k++) P[i * 3 + k] = S.C[k] + m[k] * x + m[3 + k] * y + m[6 + k] * d; U[i * 2] = gx / S.W; U[i * 2 + 1] = 1 - gy / S.H; }
+      for (let j = 0; j < S.h - 1; j++) for (let i = 0; i < S.w - 1; i++) { const a = j * S.w + i, t = (p, q, r) => { const A = D[p], B = D[q], C = D[r], lo = Math.min(A, B, C); if (lo > 0 && Math.max(A, B, C) - lo < .05 * lo) I.push(p, q, r); }; t(a, a + S.w, a + 1); t(a + 1, a + S.w, a + S.w + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(I);
+      scan = new T.Group(); scene.add(scan); scan.visible = false; new T.TextureLoader().load('img/scan.jpg', t => { t.encoding = T.sRGBEncoding; t.anisotropy = 4; scan.add(new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.DoubleSide, toneMapped: false }))); ready && ready(); }, undefined, fail); }
+    const anchor = (name) => { const L = { west: V(-.7, LEDGE + 1.4, front(-.7) + .1), north: V(-2.05, LEDGE + 1.4, -1.8), south: V(TIP, LEDGE + 1.4, -1.75), east: V(-.5, LEDGE + 1.4, back(-.5) - .1), top: V(-.7, TOP + .1, -1.8), base: V(-.7, LEDGE - .1, -1.8), corner: V(N0, TOP + .2, front(N0)) }[name]; return L.clone().sub(cen).applyQuaternion(block.quaternion).add(block.position); };
+    const NORM = { west: V(0, 0, 1), north: V(-.88, 0, -.48), south: V(1, 0, 0), east: V(.2, 0, -.98), top: V(0, 1, 0), base: V(0, -1, 0) };
     const facing = (k, from) => !NORM[k] ? 1 : clamp((NORM[k].clone().applyQuaternion(block.quaternion).dot(from.clone().sub(anchor(k)).normalize()) - .06) / .16);   // 0 עד 1, כדי שתווית תדעך ולא תיעלם
     const tick = t => { for (let i = 0; i < sp.count; i++) sp.array[i * 3 + 2] = .1 * Math.sin(sz[i * 3] * .5 + t) + .08 * Math.sin(sz[i * 3 + 1] * .9 + t * 1.3); sp.needsUpdate = true; };
-    return { set, tick, anchor, facing, fullDrop: sc => yStart - pose(1, sc).c.y };
+    return { loadScan, set, tick, anchor, facing, fullDrop: sc => yStart - pose(1, sc).c.y };
   }
   return { build, FACE, LEDGE, TOP, CAP };
 })();

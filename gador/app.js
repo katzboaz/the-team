@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 let EN = location.hash === '#en'; const T = s => EN && window.GADOR_EN[s] || s;   // תרגום: המפתח הוא הטקסט בעברית
-const SC = { yaw: 90, roll: 82 };   // התנוחה הסופית, לפי התאמת הפאות
+const SC = { yaw: -12, roll: 254 };   // התנוחה הסופית: גלגול קדימה וסטייה, נמדדו מהפאה שפונה היום לים
 
 /* ---------- תמונות עם סימון, בקואורדינטות 1506×2000 ---------- */
 const arrow = (d, x, y, a) => `<path d="${d}"/><path d="M-26 -22L0 0L-26 22" transform="translate(${x} ${y}) rotate(${a})"/>`;
@@ -9,13 +9,13 @@ const PH = {
   face: ['face', `<path d="M395 560L400 705L900 745L905 540" /><text x="650" y="480">השקע</text><text x="225" y="330">דופן טרייה</text>${arrow('M260 360L350 560', 350, 560, 66)}<path d="M185 1130L330 945L1000 935L1455 1220L1420 1500L560 1530L240 1640L120 1420Z"/><text x="800" y="1330">הגוש היום</text><text x="120" y="110">צפון</text><text x="1390" y="110">דרום</text>`],
   stuckS: ['stuck-south', `<path d="M783 602L1017 683L1506 917"/><path d="M368 609L330 740L221 884L288 1051L442 1131"/>${arrow('M300 800L640 690', 640, 690, -18)}<text x="470" y="560">כ-2 מ'</text><text x="1060" y="930">גב הגוש</text><text x="250" y="1260">הפינה הצפון-מזרחית</text><text x="110" y="700">כתם לח</text><text x="130" y="110">מזרח</text><text x="1390" y="110">מערב</text>`],
   stuckN: ['stuck-north', `<path d="M1035 530L880 745L710 975L600 1190"/><path d="M730 880Q770 790 860 780"/><path d="M560 1115Q550 1040 625 1035"/><text x="640" y="720">הגג</text><text x="330" y="1000">כתמים כהים</text><text x="880" y="1330">גב הגוש</text><text x="300" y="1400">קצה דרומי</text><text x="130" y="200">מערב</text><text x="1370" y="200">מזרח</text>`],
-  roof: ['roof', `<path d="M960 1215Q1120 1170 1280 1215L1270 1330Q1110 1370 960 1310Z"/><path d="M1140 1010Q1210 970 1270 1020L1265 1165Q1190 1180 1140 1150Z"/><text x="1000" y="1460">כתמים כהים</text><text x="1060" y="740">שקערוריות</text><text x="130" y="110">מזרח</text><text x="1390" y="110">מערב</text>`],
+  roof: ['roof', `<text x="1000" y="1250">מישור ישר</text><text x="1060" y="740">שקערוריות</text><text x="130" y="110">מזרח</text><text x="1390" y="110">מערב</text>`],
   smear: ['smear', `<path d="M255 1150Q350 1120 410 1050"/><path d="M330 1060Q400 960 560 905"/><path d="M490 1145Q540 1110 568 1045"/><path d="M775 1080Q790 1045 820 1030"/><path d="M880 1130Q900 1085 925 1060"/><path d="M945 1150Q960 1110 985 1085"/><text x="560" y="1290">פסי מריחה</text><text x="1130" y="480">הגוש</text><text x="130" y="110">דרום</text><text x="1390" y="110">צפון</text>`],
   cells: ['cells', `<path d="M330 1185Q520 1120 700 1215"/><text x="620" y="1110">שקערוריות בראש הגוש</text><path d="M270 560L640 560L620 720L260 700Z"/><text x="440" y="455">חלת דבש במצוק</text>`] };
 $('photos').innerHTML = Object.entries(PH).map(([k, [f, a]]) => `<div class="ph" id="ph-${k}"><svg role="img" aria-label="תמונה מהשטח עם סימון"><image href="img/${f}.jpg" width="1506" height="2000"/>${a}</svg></div>`).join('');
 
 /* ---------- שלבי הסיפור ---------- */
-const OB = [[-9, 16, 11], [-.3, 8.6, .2]], TODAY = [[-7.5, 7.5, 21], [0, 2.2, 8.2]];
+const OB = [[-9, 16, 11], [-.3, 8.6, .2]], TODAY = [[-6, 10.5, 21], [.9, 1.6, 8.2]];
 const ST = {
   face: { ph: 1, u: 0, cam: [[1, 7, 26], [0, 5.4, 1]] },
   layers: { u: 0, cam: [[2, 7, 26], [0, 5.4, 1]], lab: { cap: 'כורכר', ham: 'חמרה', ledge: 'מעבר רך' } },
@@ -27,20 +27,20 @@ const ST = {
   smear: { ph: 1, u: .56, cam: [[-15.5, 10.6, 3.6], [0, 8.2, .2]] },
   slip: { u: .635, path: 1, hud: 1, cam: [[-10.5, 12.5, 12.6], [.3, 7.8, 1.6]], lab: { corner: 'הצפון מוביל' } },
   fall: { u: .74, path: 1, hud: 1, cam: [[-14.5, 8, 15], [0, 4.4, 4.6]] },
-  land: { u: 1, path: 1, hud: 1, cam: [[-9, 8, 23], [0, 4, 5.4]] },
+  land: { u: 1, path: 1, hud: 1, cam: [[-8, 8, 23], [.7, 4, 5.4]] },
   cells: { ph: 1, u: 1, faces: 1, cam: TODAY },
   roof: { ph: 1, u: 1, faces: 1, cam: TODAY },
-  today: { u: 1, faces: 1, cam: TODAY, lab: { west: 'הפאה הימית', top: 'הגג המקורי', north: 'הפאה הצפונית' } } };
+  today: { u: 1, faces: 1, cam: TODAY, lab: { west: 'הפאה הימית', base: 'הבסיס המקורי' } } };
 const steps = [...document.querySelectorAll('.step')], keys = steps.map(s => s.dataset.s); steps.forEach((s, i) => s.classList.toggle('pic', !!ST[keys[i]].ph));   // קטע של תמונה קצר יותר
 
 /* ---------- התאמת הפאות ---------- */
 const Y = ['y', 'סביר'], Q = ['q', 'אפשרי'], N = ['n', 'לא נראה'];
 $('ev').innerHTML = [
-  ['הגג פונה היום צפונה', 'לפני: משטח חול ישר עם כתמים כהים. היום: הפאה הצפונית ישרה, ועליה כתמים דומים.', Y],
+  ['הצד הצפוני נשאר בצפון', 'הפאה הצפונית של היום ישרה, והגוש ארוך מצפון לדרום כ-3.5 מטר. זה מתאים לגוש שלא הסתובב על הצד, ושהקצה הדק שלו נשבר.', Y],
   ['הפאה הימית פונה למעלה', 'לפני: חלת דבש, כמו במצוק משני צידי השקע. היום: שקערוריות גדולות עם רכסים חדים בראש הגוש.', Y],
-  ['הקצה הדרומי פונה למצוק', 'לפני: קצה מחורר עם שיחים ושורשים. היום: הפאה המזרחית כהה, מלאת חללים ועם שורשים.', Y],
-  ['הפאה הצפונית פונה לים', 'נובע משלוש ההתאמות הקודמות. הפאה הזאת ישנה ומחוררת ברובה, ולכן הסדק בצפון היה כנראה פתוח הרבה לפני הגשם.', Q],
-  ['הבסיס פונה דרומה', 'חלקה התחתון של הפאה הדרומית אדמדם, כמו סלע שישב על חמרה.', Q],
+  ['הגג פונה למצוק', 'נובע מהגלגול. היום הפאה המזרחית כהה, מלאת חללים ועם שורשים, וזה מתאים לשכבה שהייתה קרובה לקרקע.', Y],
+  ['הבסיס פונה לים', 'הפאה הזאת נוטה 16 מעלות כלפי מעלה, והיא אדמדמה ומחוררת, כמו סלע שישב על חמרה. הצבע לבדו לא מוכיח את זה.', Q],
+  ['הקצה הדרומי נשבר', 'הגוש התקוע היה ארוך יותר מהגוש של היום, ושברים גדולים שוכבים מדרום לו.', Q],
   ['הגב למטה', 'הגוש שוכב עליו, ולכן אי אפשר לבדוק.', N]
 ].map(r => `<div><span><b>${r[0]}</b><small>${r[1]}</small></span><i class="${r[2][0]}">${r[2][1]}</i></div>`).join('');
 
@@ -88,9 +88,9 @@ function drawLabels(L, op, w, h, host) {
     const tx = T(L[k]); if (el.textContent !== tx) el.textContent = tx; const p = (PT[k] || (() => model.anchor(k)))().project(cam); const x = clamp((p.x + 1) / 2 * w, 62, w - 62), y = (1 - p.y) / 2 * h;
     el.style.transform = `translate(${x}px,${y}px) translate(-50%,-130%)`; el.style.opacity = p.z < 1 ? op * (PT[k] ? 1 : model.facing(k, cam.position)) : 0; } }
 
-const hud = (el, s) => { const t = `<span>${T('לכיוון הים')} <b>${s.out.toFixed(1)}</b> ${T("מ'")}</span><span>${T('נטייה')} <b>${Math.round(s.tilt)}°</b></span><span>${T('ירידה')} <b>${s.drop.toFixed(1)}</b> ${T("מ'")}</span>`; if (el._t !== t) el.innerHTML = el._t = t; };
+const hud = (el, s) => { const t = `<span>${T('לכיוון הים')} <b>${s.out.toFixed(1)}</b> ${T("מ'")}</span><span>${T(s.tilt > 45 ? 'גלגול' : 'נטייה')} <b>${Math.round(s.tilt)}°</b></span><span>${T('ירידה')} <b>${s.drop.toFixed(1)}</b> ${T("מ'")}</span>`; if (el._t !== t) el.innerHTML = el._t = t; };
 let cw = 0, ch = 0;
-function size(host) { const w = host.clientWidth, h = host.clientHeight; if (w !== cw || h !== ch) { cw = w; ch = h; R.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return [w, h]; }
+function size(host) { if (mode === 'story' && cam.fov !== 40) { cam.fov = 40; cw = 0; } const w = host.clientWidth, h = host.clientHeight; if (w !== cw || h !== ch) { cw = w; ch = h; R.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return [w, h]; }
 
 /* ---------- גלילה ---------- */
 /* vh הוא גובה המסך הקטן (svh), כדי ששורת הכתובת של הנייד לא תזיז כלום. tops: תחילת כל שלב במסמך. */
@@ -123,10 +123,10 @@ function story(dt) {
 }
 
 /* ---------- המעבדה ---------- */
-const X = { u: 1, faces: false, path: true, man: true, play: false, th: -.45, ph: 1.15, r: 24, tx: 0, ty: 4.6, tz: 4.5 };
+const X = { u: 1, faces: false, path: true, man: true, scan: false, play: false, th: -.45, ph: 1.15, r: 24, tx: 0, ty: 4.6, tz: 4.5 };
 const VIEWS = { 'מהים': [0, 1.35, 24, 5, 2], 'מלמעלה': [0, .12, 26, 6, 4], 'מצפון': [-1.35, 1.3, 20, 4.5, 4.5], 'מדרום': [1.3, 1.3, 20, 4.5, 4.5], 'הגוש': [.5, 1.1, 11, 2, 8.8] };
 $('cams').innerHTML = Object.keys(VIEWS).map(k => `<button data-k="${k}">${k}</button>`).join('');
-const TG = { faces: 'צבע לפי פאה מקורית', path: 'מסלול הפינה', man: 'אדם לקנה מידה' };
+const TG = { faces: 'צבע לפי פאה מקורית', path: 'מסלול הפינה', man: 'אדם לקנה מידה', scan: 'המשטח שנמדד' };
 $('tog').innerHTML = Object.entries(TG).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
 const phase = u => T(u < .004 ? 'לפני' : u < .12 ? 'גשם וסדק' : u < .36 ? '17.12, החלקה ראשונה' : u < .56 ? 'תקוע 13 ימים' : u < .64 ? '30.12, מחליק שוב' : u < .8 ? '30.12, נפילה' : u < .97 ? 'פגיעה והתפזרות' : 'היום');
 function sync() {
@@ -134,10 +134,16 @@ function sync() {
   document.querySelectorAll('#tog button').forEach(b => b.setAttribute('aria-pressed', X[b.dataset.k]));
 }
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fn(b.dataset.k); sync(); } });
-pick('tog', k => X[k] = !X[k]);
-let goal = null; pick('cams', k => { const [th, ph, r, ty, tz] = VIEWS[k]; goal = { th, ph, r, ty, tz, tx: 0 }; });
-$('play').onclick = () => { if (!X.play && X.u >= .999) X.u = 0; X.play = !X.play; sync(); };
-$('time').oninput = e => { X.play = false; X.u = e.target.value / 1000; sync(); };
+let goal = null;
+const noScan = () => { if (X.scan) { X.scan = false; X.r = 24; X.ty = 4; X.tz = 4.5; X.ph = 1.2; } };
+/* המשטח שנמדד נטען רק כשמבקשים אותו */
+let scanJs = null; const askScan = () => scanJs || (scanJs = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'scan.js'; s.onload = () => model.loadScan(ok, no); s.onerror = no; document.head.append(s); }));
+pick('tog', k => { if (k === 'scan' && X.scan) return noScan(); X[k] = !X[k]; if (k !== 'scan' || !X.scan || !model) return; X.play = false; X.u = 1; goal = { th: -.1, ph: 1.72, r: 7.6, ty: 2.75, tz: 7, tx: -.3 };   // ליד המקום שממנו צולם
+  document.querySelector('#tog [data-k=scan]').textContent = T('טוען…');
+  askScan().catch(() => { noScan(); scanJs = null; sync(); }).then(() => { document.querySelector('#tog [data-k=scan]').textContent = T(TG.scan); shKey = ''; }); });
+pick('cams', k => { const [th, ph, r, ty, tz] = VIEWS[k]; goal = { th, ph, r, ty, tz, tx: 0 }; });
+$('play').onclick = () => { noScan(); if (!X.play && X.u >= .999) X.u = 0; X.play = !X.play; sync(); };
+$('time').oninput = e => { noScan(); X.play = false; X.u = e.target.value / 1000; sync(); };
 const pts = new Map(); let pd = 0; const V = $('view');
 V.addEventListener('pointerdown', e => { if (e.target !== cv) return; pts.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); goal = null; pd = 0; });
 V.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; if (pts.size === 1) { X.th -= (e.clientX - p[0]) * .008; X.ph = clamp(X.ph - (e.clientY - p[1]) * .006, .08, 1.5); } p[0] = e.clientX; p[1] = e.clientY; if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) X.r = clamp(X.r * pd / d, 6, 34); pd = d; } });
@@ -147,8 +153,8 @@ $('zin').onclick = () => goal = { r: clamp(X.r * .75, 6, 34) }; $('zout').onclic
 function lab(dt) {
   const [w, h] = size(V); if (X.play) { X.u += dt / (X.u > .56 && X.u < .8 ? 8 : 11); if (X.u >= 1) { X.u = 1; X.play = false; } sync(); }
   if (goal) { const k = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1 - Math.exp(-dt * 6); let d = 0; for (const g in goal) { X[g] = mix(X[g], goal[g], k); d += Math.abs(X[g] - goal[g]); } if (d < .02) goal = null; }
-  const r = X.r * clamp(1 / cam.aspect, .9, 1.45); cam.clearViewOffset(); cam.position.set(X.tx + r * Math.sin(X.ph) * Math.sin(X.th), Math.max(.9, X.ty + r * Math.cos(X.ph)), X.tz + r * Math.sin(X.ph) * Math.cos(X.th)); cam.lookAt(X.tx, X.ty, X.tz); cam.updateMatrixWorld();
-  const s = pose(X.u, X); hud($('hud2'), s); drawLabels(X.faces ? { west: 'פאה ימית', top: 'גג', base: 'בסיס', north: 'צפון מקורי', south: 'דרום מקורי', east: 'גב' } : null, 1, w, h, V);
+  const r = X.r * (X.scan ? 1 : clamp(1 / cam.aspect, .9, 1.45)), fov = X.scan ? 62 : 40; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.clearViewOffset(); $('hud2').style.visibility = X.scan ? 'hidden' : ''; cam.position.set(X.tx + r * Math.sin(X.ph) * Math.sin(X.th), Math.max(.9, X.ty + r * Math.cos(X.ph)), X.tz + r * Math.sin(X.ph) * Math.cos(X.th)); cam.lookAt(X.tx, X.ty, X.tz); cam.updateMatrixWorld();
+  const s = pose(X.u, X); hud($('hud2'), s); drawLabels(X.faces && !X.scan ? { west: 'פאה ימית', top: 'גג', base: 'בסיס', north: 'צפון מקורי', south: 'דרום מקורי', east: 'גב' } : null, 1, w, h, V);
 }
 
 /* ---------- משקל ---------- */
