@@ -90,7 +90,7 @@ function drawLabels(L, op, w, h, host) {
 
 const hud = (el, s) => { const t = `<span>${T('לכיוון הים')} <b>${s.out.toFixed(1)}</b> ${T("מ'")}</span><span>${T(s.tilt > 45 ? 'גלגול' : 'נטייה')} <b>${Math.round(s.tilt)}°</b></span><span>${T('ירידה')} <b>${s.drop.toFixed(1)}</b> ${T("מ'")}</span>`; if (el._t !== t) el.innerHTML = el._t = t; };
 let cw = 0, ch = 0;
-function size(host) { if (mode === 'story' && cam.fov !== 40) { cam.fov = 40; cw = 0; } const w = host.clientWidth, h = host.clientHeight; if (w !== cw || h !== ch) { cw = w; ch = h; R.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return [w, h]; }
+function size(host) { const w = host.clientWidth, h = host.clientHeight; if (w !== cw || h !== ch) { cw = w; ch = h; R.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return [w, h]; }
 
 /* ---------- גלילה ---------- */
 /* vh הוא גובה המסך הקטן (svh), כדי ששורת הכתובת של הנייד לא תזיז כלום. tops: תחילת כל שלב במסמך. */
@@ -103,7 +103,7 @@ addEventListener('resize', layout); layout(); document.fonts && document.fonts.r
 
 const v3 = a => new THREE.Vector3(...a), setO = (e, o) => { if (e._o !== o) e.style.opacity = e._o = o; };
 let Sy = null;   // גלילה מרוככת: הסצנה עוקבת אחרי האצבע או הגלגלת בלי קפיצות
-function story(dt) {
+function story(dt) { if (R) R.toneMappingExposure = 1.25;
   const y = scrollY; Sy = Sy === null || calm.matches || Math.abs(y - Sy) > vh * 1.5 ? y : mix(Sy, y, 1 - Math.exp(-dt * 11)); if (Math.abs(y - Sy) < .3) Sy = y;
   steps.forEach((s, j) => j < steps.length - 1 && setO(s.firstElementChild, +(1 - clamp((y - ends[j] - vh * .08) / (vh * .34))).toFixed(3)));
   let i = 0; tops.forEach((t, k) => { if (Sy + vh > t) i = k; });
@@ -135,12 +135,14 @@ function sync() {
 }
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fn(b.dataset.k); sync(); } });
 let goal = null;
-const noScan = () => { if (X.scan) { X.scan = false; X.r = 24; X.ty = 4; X.tz = 4.5; X.ph = 1.2; } };
+const noScan = () => X.scan = false;
 /* המשטח שנמדד נטען רק כשמבקשים אותו */
 let scanJs = null; const askScan = () => scanJs || (scanJs = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'scan.js'; s.onload = () => model.loadScan(ok, no); s.onerror = no; document.head.append(s); }));
-pick('tog', k => { if (k === 'scan' && X.scan) return noScan(); X[k] = !X[k]; if (k !== 'scan' || !X.scan || !model) return; X.play = false; X.u = 1; goal = { th: -.1, ph: 1.72, r: 7.6, ty: 2.75, tz: 7, tx: -.3 };   // ליד המקום שממנו צולם
-  document.querySelector('#tog [data-k=scan]').textContent = T('טוען…');
-  askScan().catch(() => { noScan(); scanJs = null; sync(); }).then(() => { document.querySelector('#tog [data-k=scan]').textContent = T(TG.scan); shKey = ''; }); });
+const REAL = { th: -.22, ph: 1.4, r: 21, ty: 3.5, tz: 5, tx: .6 }, scanB = () => document.querySelector('#tog [data-k=scan]');
+function loadReal() { scanB().firstChild.data = T('טוען…'); askScan().catch(() => { noScan(); scanJs = null; }).then(() => { scanB().firstChild.data = T(TG.scan); shKey = ''; sync(); }); }
+/* המעבדה נפתחת על המשטח הנמדד. הוא נטען כשמתקרבים אליה */
+if (model && window.IntersectionObserver) new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); if (X.u < 1 || X.play) return; X.scan = true; Object.assign(X, REAL); loadReal(); }, { rootMargin: '150% 0px' }).observe($('view'));
+pick('tog', k => { if (k === 'scan' && X.scan) return noScan(); X[k] = !X[k]; if (k !== 'scan' || !X.scan || !model) return; X.play = false; X.u = 1; goal = { ...REAL }; loadReal(); });
 pick('cams', k => { const [th, ph, r, ty, tz] = VIEWS[k]; goal = { th, ph, r, ty, tz, tx: 0 }; });
 $('play').onclick = () => { noScan(); if (!X.play && X.u >= .999) X.u = 0; X.play = !X.play; sync(); };
 $('time').oninput = e => { noScan(); X.play = false; X.u = e.target.value / 1000; sync(); };
@@ -153,7 +155,8 @@ $('zin').onclick = () => goal = { r: clamp(X.r * .75, 6, 34) }; $('zout').onclic
 function lab(dt) {
   const [w, h] = size(V); if (X.play) { X.u += dt / (X.u > .56 && X.u < .8 ? 8 : 11); if (X.u >= 1) { X.u = 1; X.play = false; } sync(); }
   if (goal) { const k = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1 - Math.exp(-dt * 6); let d = 0; for (const g in goal) { X[g] = mix(X[g], goal[g], k); d += Math.abs(X[g] - goal[g]); } if (d < .02) goal = null; }
-  const r = X.r * (X.scan ? 1 : clamp(1 / cam.aspect, .9, 1.45)), fov = X.scan ? 62 : 40; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.clearViewOffset(); $('hud2').style.visibility = X.scan ? 'hidden' : ''; cam.position.set(X.tx + r * Math.sin(X.ph) * Math.sin(X.th), Math.max(.9, X.ty + r * Math.cos(X.ph)), X.tz + r * Math.sin(X.ph) * Math.cos(X.th)); cam.lookAt(X.tx, X.ty, X.tz); cam.updateMatrixWorld();
+  const r = X.r * clamp(1 / cam.aspect, .9, 1.45); cam.clearViewOffset(); $('hud2').style.visibility = X.scan ? 'hidden' : ''; R.toneMappingExposure = X.scan ? .42 : 1.25;   // ליד תצלום אמיתי המודל צריך להיות כהה יותר
+  cam.position.set(X.tx + r * Math.sin(X.ph) * Math.sin(X.th), Math.max(.9, X.ty + r * Math.cos(X.ph)), X.tz + r * Math.sin(X.ph) * Math.cos(X.th)); cam.lookAt(X.tx, X.ty, X.tz); cam.updateMatrixWorld();
   const s = pose(X.u, X); hud($('hud2'), s); drawLabels(X.faces && !X.scan ? { west: 'פאה ימית', top: 'גג', base: 'בסיס', north: 'צפון מקורי', south: 'דרום מקורי', east: 'גב' } : null, 1, w, h, V);
 }
 
